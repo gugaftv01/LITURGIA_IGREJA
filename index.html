@@ -46,7 +46,8 @@ tr.done td:not(.ck):not(.ac):not(.h){opacity:.45;text-decoration:line-through}
 tr.done td.h{color:#777}
 .ov{display:block;font-size:.8em;color:#888;font-weight:400}
 .nv{display:block;font-weight:700}
-.nv.late{color:#b3261e}.nv.early{color:#137333}
+.nv.late{color:#b3261e}.nv.early,.nv.done{color:#137333}
+.ov{margin-top:1px}
 .mk{display:block;font-size:.78em;font-weight:700;color:#137333;text-decoration:none}
 .info.late{color:#b3261e;font-weight:500}.info.early{color:#137333;font-weight:500}
 body.ed tr.done td{opacity:1!important;text-decoration:none!important}
@@ -432,11 +433,12 @@ function plano(){const exp=[];let cur=null;
   if(k>-1){atraso=real(rows[k])-exp[k];if(atraso>720)atraso-=1440;if(atraso<-720)atraso+=1440}
   return {exp,k,atraso}}
 let P={exp:[],k:-1,atraso:null};
-function celH(r,i){if(edit)return r.h;let v=r.h;const h=hora(r.h);
-  if(r.nh!=null&&!(r.ok&&r.t!=null)){const d=h!=null?r.nh-h:0;v=(r.h?'<s class="ov">'+r.h+'</s>':'')+'<span class="nv '+(d>0?'late':d<0?'early':'')+'">'+fmt(r.nh)+'</span>'}
-  else if(P.atraso&&i>P.k&&h!=null&&!r.ok)v='<s class="ov">'+r.h+'</s><span class="nv '+(P.atraso>0?'late':'early')+'">'+fmt(h+P.atraso)+'</span>';
-  if(r.ok&&r.t!=null)v+='<small class="mk">✓ '+fmt(r.t)+'</small>';
-  return v}
+function celH(r,i){if(edit)return r.h;const h=hora(r.h),ov=r.h&&sem(r.h)?'<s class="ov">'+r.h+'</s>':'';
+  /* horário novo em cima (destaque), o antigo riscado embaixo */
+  if(r.ok&&r.t!=null)return '<span class="nv done">✓ '+fmt(r.t)+'</span>'+ov;
+  if(r.nh!=null){const d=h!=null?r.nh-h:0;return '<span class="nv '+(d>0?'late':d<0?'early':'')+'">'+fmt(r.nh)+'</span>'+ov}
+  if(P.atraso&&i>P.k&&h!=null&&!r.ok)return '<span class="nv '+(P.atraso>0?'late':'early')+'">'+fmt(h+P.atraso)+'</span>'+ov;
+  return r.h}
 function conta(){const n=rows.filter(r=>r.ok).length;
   let st='';if(!edit&&P.atraso!=null){const a=P.atraso;st=a===0?' · ⏱ No horário':a>0?' · ⏱ Atrasado '+a+' min, horários seguintes ajustados':' · ⏱ Adiantado '+(-a)+' min, horários seguintes ajustados'}
   cont.textContent=(edit?'Modo de edição · ':'')+rows.length+' linhas'+(n?' · '+n+' marcadas':'')+st;
