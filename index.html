@@ -189,7 +189,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
   #main td[data-k=w],#main td[data-k=so]{grid-column:2 / -1;padding-top:0;font-size:.95em}
   #main td[data-k=w]:not(:empty)::before{content:"Responsáveis: ";font-weight:400;color:#666}
   #main td[data-k=so]:not(:empty)::before{content:"Som: ";font-weight:400;color:#666}
-  body:not(.ed) #main td[data-k=w]:empty,body:not(.ed) #main td[data-k=so]:empty,body:not(.ed) #main tr td.h:empty{display:none}
+  body:not(.ed) #main td[data-k=w]:empty[data-ph=""],body:not(.ed) #main td[data-k=so]:empty[data-ph=""],body:not(.ed) #main tr td.h:empty{display:none}
   body:not(.ed) #main tr td.h:empty+td{grid-column:2 / -1}
   #main td.ac{grid-column:1 / -1;background:rgba(255,255,255,.75)!important;padding:8px}
   body.ed #main td.ac{display:block}
@@ -199,7 +199,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
   table.ex{min-width:0}
 }
 @page{size:A4 landscape;margin:10mm}
-@media print{.progbar{display:none!important}}
+@media print{.progbar{display:none!important}td.e:empty::before{content:none}}
 @media print{
   .bar,.addrow,.note,.toast,.md,.ac,.ck,#main colgroup,#main .hd th:first-child{display:none!important}
   #main{table-layout:auto}#main td.h{width:70px}#main td:nth-child(4){width:25%}#main td:nth-child(5){width:20%}
@@ -247,7 +247,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     </table>
   </div>
   <div class="addrow"><button class="btn" type="button" data-add="1">+ Acrescentar título de momento</button><button class="btn" type="button" data-add="0">+ Acrescentar linha</button></div>
-  <p class="note" id="nota">Marque o quadrado quando cada momento <b>começar</b>: a página anota a hora e, se estiver atrasado ou adiantado, ajusta sozinha os próximos horários (o horário previsto fica riscado em cima). Toque em qualquer quadrado para mudar o texto ali mesmo. Toque no <b>horário</b> para colocar um novo (o antigo fica riscado). Use <b>Editar</b> para cores, apagar, mover ou acrescentar linhas.</p>
+  <p class="note" id="nota">Marque o quadrado quando cada momento <b>começar</b>: a página anota a hora e, se estiver atrasado ou adiantado, ajusta sozinha os próximos horários (o horário previsto fica riscado embaixo). Toque em qualquer quadrado para mudar o texto ali mesmo. Toque no <b>horário</b> para colocar um novo (o antigo fica riscado). Use <b>Editar</b> para cores, apagar, mover ou acrescentar linhas.</p>
 </div>
 <div class="md" id="mdPrint" hidden role="dialog" aria-modal="true" aria-labelledby="mpT"><div class="mbox">
   <button class="mx" type="button" data-close aria-label="Fechar">×</button>
@@ -318,32 +318,18 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
 <div class="md" id="mdNovo" hidden role="dialog" aria-modal="true" aria-labelledby="mnT"><div class="mbox wide">
   <button class="mx" type="button" data-close aria-label="Fechar">×</button>
   <h2 id="mnT">Nova programação</h2>
-  <div id="nvP1">
-    <p class="fl">1. Escolha os momentos que vão ter e quantas vezes cada um:</p>
-    <div class="esc" id="nvEsc"></div>
-    <p class="merr" id="nvErr1" role="alert"></p>
-    <div class="mact">
-      <button class="btn pri" type="button" id="nvCont">Continuar →</button>
-      <button class="btn" type="button" data-close>Cancelar</button>
-    </div>
-    <p class="msmall">Depois você preenche quem vai fazer, sonoplastia e duração de cada um. A ordem dá para mudar no próximo passo.</p>
-  </div>
-  <div id="nvP2" hidden>
-  <button type="button" class="mini voltar" id="nvVolta">← Voltar à escolha dos momentos</button>
   <div class="nvtop">
     <div><label class="fl" for="nvNome">Nome do evento</label><input id="nvNome" class="inp" type="text" placeholder="Ex.: CULTO JOVEM" maxlength="60"></div>
     <div><label class="fl" for="nvIni">Começa às</label><input id="nvIni" class="inp" type="time" value="19:00" step="60"></div>
   </div>
-  <p class="fl" style="margin-top:14px">2. Preencha cada momento. Para acrescentar mais algum, toque no <b>+</b>:</p>
-  <div class="cats" id="nvCats"></div>
-  <div class="blocos" id="nvLista"></div>
-  <p class="merr" id="nvErr" role="alert"></p>
+  <p class="fl" style="margin-top:14px">Escolha os momentos que vão ter e quantas vezes cada um:</p>
+  <div class="esc" id="nvEsc"></div>
+  <p class="merr" id="nvErr1" role="alert"></p>
   <div class="mact">
-    <button class="btn pri" type="button" id="nvCriar">Criar programação</button>
+    <button class="btn pri" type="button" id="nvCont">Continuar →</button>
     <button class="btn" type="button" data-close>Cancelar</button>
   </div>
-  <p class="msmall">Os horários são calculados sozinhos pela duração de cada momento (no louvor, pela soma das músicas). Depois de criar, dá para mudar tudo direto nos quadrados.</p>
-  </div>
+  <p class="msmall">Ao continuar, a programação abre na tabela. Toque em cada quadrado para colocar o que vai ter, quem vai fazer e a sonoplastia. Para mudar a ordem ou acrescentar linhas, use ✎ Editar.</p>
 </div></div>
 
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="tund">Desfazer</button></div>
@@ -466,13 +452,14 @@ function conta(){const n=rows.filter(r=>r.ok).length;
   cont.classList.toggle('late',!edit&&P.atraso>0);cont.classList.toggle('early',!edit&&P.atraso<0);
   bRest.hidden=!edit||prog.id!=='vigilia'}
 function opts(c){return TIPOS.map(([v,t])=>'<option value="'+v+'"'+(v===c?' selected':'')+'>'+t+'</option>').join('')}
+const ph=(r,k)=>r.ph&&r.ph[k]?esc(r.ph[k]):'';
 function cel(k,v,ph,cls,r){
   if(k==='h'&&!edit&&r&&(r.s||hora(r.h)!=null||r.nh!=null))return '<td class="e h th" data-k="h" tabindex="0" role="button" aria-label="Horário '+esc(sem(r.h)||'sem horário')+'. Toque para colocar um novo">'+v+'</td>';
   return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="true" spellcheck="false">'+v+'</td>'}
 function draw(){P=plano();
   tb.innerHTML=rows.map((r,i)=>'<tr class="'+r.c+(r.s?' s':'')+(r.ok?' done':'')+'" data-i="'+i+'">'+
     '<td class="ck"><input type="checkbox" aria-label="Feito, linha '+(i+1)+'"'+(r.ok?' checked':'')+'></td>'+
-    cel('h',celH(r,i),edit?'hora':'','h',r)+cel('a',r.a,edit?'atividade':'')+cel('w',r.w,edit?'responsáveis':'')+cel('so',r.so,edit?'sonoplastia':'')+
+    cel('h',celH(r,i),edit?'hora':'','h',r)+cel('a',r.a,edit?'atividade':ph(r,'a'))+cel('w',r.w,edit?'responsáveis':ph(r,'w'))+cel('so',r.so,edit?'sonoplastia':ph(r,'so'))+
     '<td class="ac"><div class="grp">'+
       '<select aria-label="Cor da linha '+(i+1)+'">'+opts(r.c)+'</select>'+
       '<label title="Linha de título (negrito, cor forte)"><input type="checkbox" class="tit"'+(r.s?' checked':'')+'>Título</label>'+
@@ -553,88 +540,42 @@ document.getElementById('mhTirar').addEventListener('click',()=>poeHora(null));
 mhIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('mhSalvar').click()}});
 
 /* ---------- nova programação: montador ---------- */
-/* cada categoria tem os seus campos: [chave, rótulo, dica, padrão] — d = duração, it = lista de músicas */
-const CATS=[
- {c:'rec',n:'Recepção',a:'Recepção',d:0,f:[['w','Quem vai fazer','Nomes da equipe de recepção']]},
- {c:'louv',n:'Louvor',a:'Louvor',d:15,f:[['w','Quem vai cantar','Nomes do grupo de louvor'],['so','Comunicar o sonoplasta','O que o som precisa fazer','🚨 Início louvor'],['it']]},
- {c:'ora',n:'Oração',a:'Momento de oração',f:[['a','Nome do momento',''],['w','Quem vai fazer','Quem vai orar'],['so','Fundo musical (sonoplasta)','Qual fundo','🚨 Fundo oração'],['d']],d:5},
- {c:'msg',n:'Mensagem / pregador',a:'Mensagem',f:[['a','Tema da mensagem','Ex.: O Selamento'],['w','Pregador','Quem vai pregar'],['so','Fundo musical ou slide (sonoplasta)','Fundo, slide, microfone','🚨 Microfone e slide'],['d']],d:40},
- {c:'mus',n:'Música especial',a:'Música especial',f:[['mu','Nome da música','Qual música'],['w','Quem vai cantar','Nome de quem canta'],['so','Comunicar o sonoplasta','O que o som precisa fazer','🚨 Música especial'],['d']],d:5},
- {c:'sor',n:'Sorteio',a:'Sorteio',f:[['a','Nome do sorteio','Ex.: 4 brindes'],['w','Quem vai fazer','Quem vai sortear'],['so','Comunicar o sonoplasta','O que o som precisa fazer','🚨 Fundo sorteio'],['mu','Música','Qual música toca'],['d']],d:5},
- {c:'peca',n:'Peça',a:'',f:[['a','Nome da peça','Ex.: Até o fim (ATO 01)'],['w','Quem vai fazer','Responsável pela peça'],['pa','Quem está participando','Nomes dos atores'],['so','Vai ter fundo? Qual?','Ex.: 🚨 Fundo triste',''],['pr','Preparação','O que precisa preparar antes'],['d']],d:15},
- {c:'din',n:'Dinâmica',a:'Dinâmica',f:[['a','Nome da dinâmica',''],['w','Quem vai fazer','Quem conduz'],['mu','Música','Qual música toca'],['d']],d:10},
- {c:'fim',n:'Encerramento',a:'Encerramento',f:[['w','Quem vai fazer','Quem encerra'],['mu','Nome da música','Música do encerramento'],['d']],d:10}];
-const CAT=c=>CATS.find(x=>x.c===c);
+/* nova programação: escolher os momentos e abrir direto na tabela */
+const CATS=[['rec','Recepção'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['fim','Encerramento']];
 const SIMPLES=['rec','louv','ora','msg','mus'];
-let blocos=[];
-const nvLista=document.getElementById('nvLista'),nvIni=document.getElementById('nvIni'),nvErr=document.getElementById('nvErr');
-document.getElementById('nvCats').innerHTML=CATS.map(c=>'<button type="button" class="'+c.c+' s" data-cat="'+c.c+'" aria-label="Acrescentar '+c.n+'">+ '+c.n+'</button>').join('');
-const novoBloco=c=>{const C=CAT(c),b={c,a:C.a,w:'',so:'',mu:'',pa:'',pr:'',d:C.d,it:[]};C.f.forEach(x=>{if(x[3])b[x[0]]=x[3]});if(c==='louv')b.it=[{n:'',m:5},{n:'',m:5}];return b};
-const tem=(b,k)=>CAT(b.c).f.some(x=>x[0]===k);
-const duracao=b=>b.c==='louv'?(b.it.length?b.it.reduce((s,x)=>s+Math.max(0,+x.m||0),0):b.d):tem(b,'d')?Math.max(0,+b.d||0):0;
-function ini(){const v=nvIni.value;return /^\d{2}:\d{2}$/.test(v)?+v.slice(0,2)*60+(+v.slice(3)):19*60}
-function horarios(){let m=ini();return blocos.map(b=>{const h=m;m+=duracao(b);return h})}
-function atualizaHoras(){const hs=horarios();nvLista.querySelectorAll('.bloco').forEach((el,j)=>{el.querySelector('.hr').textContent=fmt(hs[j]);const t=el.querySelector('.tot');if(t)t.textContent=duracao(blocos[j])+' min'})}
-function campo(b,i,x){const k=x[0],id='b'+k+i;
-  if(k==='d')return '<div class="du"><label for="'+id+'">Duração (min)</label><input id="'+id+'" data-f="d" type="number" min="0" max="300" inputmode="numeric" value="'+esc(b.d)+'"></div>';
-  if(k==='it')return '<div class="fw mus-l"><span class="lb">Músicas <small>(total <b class="tot">'+duracao(b)+' min</b>)</small></span>'+
-    b.it.map((s,j)=>'<div class="itm"><span class="nº">'+(j+1)+'</span><input data-it="'+j+'" data-k="n" value="'+esc(s.n)+'" placeholder="Nome da música" aria-label="Música '+(j+1)+'"><input data-it="'+j+'" data-k="m" type="number" min="0" max="60" inputmode="numeric" value="'+esc(s.m)+'" aria-label="Minutos da música '+(j+1)+'" class="min"><span class="un">min</span><button type="button" class="mini del" data-ix="'+j+'" aria-label="Tirar música '+(j+1)+'">×</button></div>').join('')+
-    '<button type="button" class="mini addm" data-ia>+ Música</button></div>';
-  return '<div class="fw"><label for="'+id+'">'+x[1]+'</label><input id="'+id+'" data-f="'+k+'" value="'+esc(b[k])+'" placeholder="'+esc(x[2]||'')+'"></div>'}
-function pintaBlocos(foco){const hs=horarios();
-  nvLista.innerHTML=blocos.length?blocos.map((b,i)=>{const C=CAT(b.c);return '<div class="bloco '+b.c+' s" data-b="'+i+'">'+
-    '<div class="cab"><span class="hr" aria-label="Horário">'+fmt(hs[i])+'</span><b class="cn">'+C.n+'</b>'+
-    '<span class="bt"><button type="button" class="mini" data-bm="-1" aria-label="Subir '+C.n+'"'+(i?'':' disabled')+'>↑</button><button type="button" class="mini" data-bm="1" aria-label="Descer '+C.n+'"'+(i<blocos.length-1?'':' disabled')+'>↓</button><button type="button" class="mini del" data-bx aria-label="Tirar '+C.n+'">×</button></span></div>'+
-    '<div class="cps">'+C.f.map(x=>campo(b,i,x)).join('')+'</div></div>'}).join(''):'<div class="vazio">Nenhum momento ainda. Toque em um dos botões <b>+</b> acima.</div>';
-  if(foco!=null){const el=nvLista.querySelector('[data-b="'+foco+'"] input');if(el){el.focus();el.scrollIntoView({block:'nearest'})}}}
-/* passo 1: escolher os momentos (e quantas vezes) */
+/* o que cada momento cria na tabela: título (com horário) e linhas embaixo (com duração e dicas do que preencher) */
+const MODS={
+ rec:{t:'Recepção',tw:'Quem vai fazer',d:0,f:[]},
+ louv:{t:'Louvor',tw:'Quem vai cantar',tso:'🚨 Início louvor',f:[{h:'5 min',pa:'1 · Nome da música'},{h:'5 min',pa:'2 · Nome da música'}]},
+ ora:{t:'Momento de oração',f:[{h:'5 min',pa:'Motivo da oração',pw:'Quem vai fazer',so:'🚨 Fundo oração'}]},
+ msg:{t:'Mensagem',f:[{h:'40 min',pa:'Tema da mensagem',pw:'Pregador',so:'🚨 Microfone / slide'}]},
+ mus:{t:'Música especial',f:[{h:'5 min',pa:'Nome da música',pw:'Quem vai cantar',so:'🚨 Música especial'}]},
+ sor:{t:'Sorteio',f:[{h:'5 min',pa:'Nome do sorteio',pw:'Quem vai fazer',so:'🚨 Fundo sorteio · ♪ ',pso:'Música'}]},
+ peca:{t:'Peça',f:[{h:'15 min',pa:'Nome da peça',pw:'Quem vai fazer',pso:'Vai ter fundo? Qual?'},{a:'Participantes',pw:'Quem está participando'},{pa:'Preparação: o que precisa preparar antes'}]},
+ din:{t:'Dinâmica',f:[{h:'10 min',pa:'Nome da dinâmica',pw:'Quem vai fazer',so:'♪ ',pso:'Música'}]},
+ fim:{t:'Encerramento',f:[{h:'10 min',pa:'Apelo / oração final',pw:'Quem vai fazer',so:'♪ ',pso:'Nome da música'}]}};
 let qtd={};
-const nvEsc=document.getElementById('nvEsc'),nvP1=document.getElementById('nvP1'),nvP2=document.getElementById('nvP2');
-function pintaEsc(){nvEsc.innerHTML=CATS.map(c=>{const n=qtd[c.c]||0;return '<div class="op '+c.c+' s'+(n?' on':'')+'" data-c="'+c.c+'">'+
-  '<label><input type="checkbox" data-t'+(n?' checked':'')+'> '+c.n+'</label>'+
-  '<span class="qt"><button type="button" class="mini" data-q="-1" aria-label="Menos '+c.n+'"'+(n?'':' disabled')+'>−</button><b aria-label="Quantidade de '+c.n+'">'+n+'</b><button type="button" class="mini" data-q="1" aria-label="Mais '+c.n+'">+</button></span></div>'}).join('')}
+const nvEsc=document.getElementById('nvEsc'),nvIni=document.getElementById('nvIni');
+function pintaEsc(){nvEsc.innerHTML=CATS.map(([c,n])=>{const q=qtd[c]||0;return '<div class="op '+c+' s'+(q?' on':'')+'" data-c="'+c+'">'+
+  '<label><input type="checkbox" data-t'+(q?' checked':'')+'> '+n+'</label>'+
+  '<span class="qt"><button type="button" class="mini" data-q="-1" aria-label="Menos '+n+'"'+(q?'':' disabled')+'>−</button><b aria-label="Quantidade de '+n+'">'+q+'</b><button type="button" class="mini" data-q="1" aria-label="Mais '+n+'">+</button></span></div>'}).join('')}
 nvEsc.addEventListener('change',e=>{const op=e.target.closest('[data-c]');if(!op||!e.target.hasAttribute('data-t'))return;qtd[op.dataset.c]=e.target.checked?1:0;pintaEsc();nvEsc.querySelector('[data-c="'+op.dataset.c+'"] input').focus()});
 nvEsc.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const c=b.closest('[data-c]').dataset.c;qtd[c]=Math.max(0,Math.min(20,(qtd[c]||0)+(+b.dataset.q)));pintaEsc();
   const nb=nvEsc.querySelector('[data-c="'+c+'"] [data-q="'+b.dataset.q+'"]');(nb&&!nb.disabled?nb:nvEsc.querySelector('[data-c="'+c+'"] input')).focus()});
-function passo(n){nvP1.hidden=n!==1;nvP2.hidden=n!==2;(n===1?nvEsc.querySelector('input'):document.getElementById('nvNome')).focus()}
-function abreNovo(){qtd={};SIMPLES.forEach(c=>qtd[c]=1);blocos=[];document.getElementById('nvNome').value='';nvIni.value='19:00';nvErr.textContent='';document.getElementById('nvErr1').textContent='';pintaEsc();abre('mdNovo');passo(1)}
+function abreNovo(){qtd={};SIMPLES.forEach(c=>qtd[c]=1);document.getElementById('nvNome').value='';nvIni.value='19:00';document.getElementById('nvErr1').textContent='';pintaEsc();abre('mdNovo')}
+function ini(){const v=nvIni.value;return /^\d{2}:\d{2}$/.test(v)?+v.slice(0,2)*60+(+v.slice(3)):19*60}
 document.getElementById('nvCont').addEventListener('click',()=>{
-  const novos=[];CATS.forEach(c=>{for(let k=0;k<(qtd[c.c]||0);k++)novos.push(c.c)});
-  if(!novos.length){document.getElementById('nvErr1').textContent='Escolha pelo menos um momento.';return}
-  /* mantém o que já foi preenchido se voltar e continuar de novo */
-  const sobra={};blocos.forEach(b=>(sobra[b.c]=sobra[b.c]||[]).push(b));
-  blocos=novos.map(c=>sobra[c]&&sobra[c].length?sobra[c].shift():novoBloco(c));
-  nvErr.textContent='';pintaBlocos();passo(2)});
-document.getElementById('nvVolta').addEventListener('click',()=>{qtd={};blocos.forEach(b=>qtd[b.c]=(qtd[b.c]||0)+1);pintaEsc();passo(1)});
-document.getElementById('nvCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;blocos.push(novoBloco(b.dataset.cat));pintaBlocos(blocos.length-1)});
-nvLista.addEventListener('input',e=>{const t=e.target,bl=t.closest('[data-b]');if(!bl)return;const b=blocos[+bl.dataset.b];
-  if(t.dataset.it!=null){b.it[+t.dataset.it][t.dataset.k]=t.value;if(t.dataset.k==='m')atualizaHoras();return}
-  const f=t.dataset.f;if(!f)return;b[f]=t.value;if(f==='d')atualizaHoras()});
-nvIni.addEventListener('input',atualizaHoras);
-nvLista.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const i=+bt.closest('[data-b]').dataset.b,b=blocos[i];
-  if(bt.hasAttribute('data-ia')){b.it.push({n:'',m:5});pintaBlocos();const ins=nvLista.querySelectorAll('[data-b="'+i+'"] input[data-k=n]');ins[ins.length-1].focus()}
-  else if(bt.dataset.ix!=null){b.it.splice(+bt.dataset.ix,1);pintaBlocos();const a=nvLista.querySelector('[data-b="'+i+'"] [data-ia]');if(a)a.focus()}
-  else if(bt.hasAttribute('data-bx')){blocos.splice(i,1);pintaBlocos()}
-  else if(bt.dataset.bm){const j=i+(+bt.dataset.bm);if(j<0||j>=blocos.length)return;[blocos[i],blocos[j]]=[blocos[j],blocos[i]];pintaBlocos();
-    const nb=nvLista.querySelector('[data-b="'+j+'"] [data-bm="'+bt.dataset.bm+'"]');if(nb&&!nb.disabled)nb.focus()}});
-const T=s=>esc(String(s||'').trim());
-const somMu=(so,mu)=>{so=String(so||'').trim();mu=String(mu||'').trim();return esc(so)+(mu?(so?' · ':'')+'♪ '+esc(mu):'')};
-function linhas(b,h){const C=CAT(b.c),r=[],ti={c:b.c,s:true,h:fmt(h),a:T(b.a)||C.a,w:'',so:'',ok:false},fi=(o)=>Object.assign({c:b.c,s:false,h:'',a:'',w:'',so:'',ok:false},o);
-  const min=duracao(b)?duracao(b)+' min':'';
-  switch(b.c){
-   case 'louv':ti.w=T(b.w);ti.so=T(b.so);r.push(ti);b.it.forEach((s,j)=>{if(String(s.n).trim())r.push(fi({h:(+s.m||0)+' min',a:(j+1)+' '+T(s.n)}))});
-     if(r.length===1&&b.it.length){/* sem nomes: mantém a duração */r.push(fi({h:duracao(b)+' min',a:'Músicas a definir'}))}break;
-   case 'msg':ti.a='Mensagem';r.push(ti);if(String(b.a).trim()&&String(b.a).trim()!=='Mensagem')r.push(fi({h:min,a:T(b.a),w:T(b.w),so:T(b.so)}));else{ti.w=T(b.w);ti.so=T(b.so)}break;
-   case 'mus':r.push(ti);if(String(b.mu).trim())r.push(fi({h:min,a:T(b.mu),w:T(b.w),so:T(b.so)}));else{ti.w=T(b.w);ti.so=T(b.so)}break;
-   case 'peca':ti.a='Peça';r.push(ti);r.push(fi({h:min,a:T(b.a)||'Nome da peça a definir',w:T(b.w),so:T(b.so)}));
-     if(String(b.pa).trim())r.push(fi({a:'Participantes',w:T(b.pa)}));if(String(b.pr).trim())r.push(fi({a:'<b>Preparação:</b> '+T(b.pr)}));break;
-   default:ti.w=T(b.w);ti.so=somMu(b.so,b.mu);r.push(ti)}
-  return r}
-document.getElementById('nvCriar').addEventListener('click',()=>{
-  if(!blocos.length){nvErr.textContent='Acrescente pelo menos um momento.';return}
-  const nome=(document.getElementById('nvNome').value.replace(/\s+/g,' ').trim()||'NOVA PROGRAMAÇÃO').toUpperCase(),hs=horarios();
-  const p={id:'p'+Date.now().toString(36),nome,rows:blocos.flatMap((b,i)=>linhas(b,hs[i]))};
-  progs.list.push(p);trocaProg(p.id);fecha();aviso('Programação "'+nome+'" criada',false)});
+  const lista=[];CATS.forEach(([c])=>{for(let k=0;k<(qtd[c]||0);k++)lista.push(c)});
+  if(!lista.length){document.getElementById('nvErr1').textContent='Escolha pelo menos um momento.';return}
+  const nome=(document.getElementById('nvNome').value.replace(/\s+/g,' ').trim()||'NOVA PROGRAMAÇÃO').toUpperCase();
+  const cont={};lista.forEach(c=>cont[c]=(cont[c]||0)+1);const num={};
+  let m=ini();const rs=[];
+  lista.forEach(c=>{const M=MODS[c];num[c]=(num[c]||0)+1;
+    rs.push({c,s:true,h:fmt(m),a:M.t+(cont[c]>1?' '+num[c]:''),w:'',so:M.tso||'',ok:false,ph:{w:M.tw||''}});
+    M.f.forEach(l=>{rs.push({c,s:false,h:l.h||'',a:l.a||'',w:'',so:l.so||'',ok:false,ph:{a:l.pa||'',w:l.pw||'',so:l.pso||''}});const d=dur(l.h||'');if(d)m+=d});
+  });
+  const p={id:'p'+Date.now().toString(36),nome,rows:rs};
+  progs.list.push(p);trocaProg(p.id);fecha();aviso('Programação "'+nome+'" criada: toque nos quadrados para preencher',false)});
 document.getElementById('novaProg').addEventListener('click',abreNovo);
 listaProg();draw();
 
