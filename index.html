@@ -134,6 +134,14 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
 .inp{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid #c7c7c7;border-radius:8px}
 .inp:focus{outline:none;border-color:var(--t2);box-shadow:0 0 0 2px var(--t2)}
 .nvtop{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px}
+.esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}
+.esc .op{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid transparent;border-radius:10px;padding:6px 8px;opacity:.6}
+.esc .op.on{opacity:1;border-color:var(--t2)}
+.esc .op label{flex:1;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;min-height:36px}
+.esc .op input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:var(--t2)}
+.esc .qt{display:flex;align-items:center;gap:4px}
+.esc .qt b{min-width:20px;text-align:center}
+.mini.voltar{margin-bottom:10px;font-weight:700}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
 .cats button{font:inherit;font-size:14px;font-weight:700;min-height:42px;padding:0 12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:var(--bg);cursor:pointer}
 .cats button:hover{filter:brightness(.95)}
@@ -310,11 +318,23 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
 <div class="md" id="mdNovo" hidden role="dialog" aria-modal="true" aria-labelledby="mnT"><div class="mbox wide">
   <button class="mx" type="button" data-close aria-label="Fechar">×</button>
   <h2 id="mnT">Nova programação</h2>
+  <div id="nvP1">
+    <p class="fl">1. Escolha os momentos que vão ter e quantas vezes cada um:</p>
+    <div class="esc" id="nvEsc"></div>
+    <p class="merr" id="nvErr1" role="alert"></p>
+    <div class="mact">
+      <button class="btn pri" type="button" id="nvCont">Continuar →</button>
+      <button class="btn" type="button" data-close>Cancelar</button>
+    </div>
+    <p class="msmall">Depois você preenche quem vai fazer, sonoplastia e duração de cada um. A ordem dá para mudar no próximo passo.</p>
+  </div>
+  <div id="nvP2" hidden>
+  <button type="button" class="mini voltar" id="nvVolta">← Voltar à escolha dos momentos</button>
   <div class="nvtop">
     <div><label class="fl" for="nvNome">Nome do evento</label><input id="nvNome" class="inp" type="text" placeholder="Ex.: CULTO JOVEM" maxlength="60"></div>
     <div><label class="fl" for="nvIni">Começa às</label><input id="nvIni" class="inp" type="time" value="19:00" step="60"></div>
   </div>
-  <p class="fl" style="margin-top:14px">Toque no <b>+</b> para acrescentar cada momento:</p>
+  <p class="fl" style="margin-top:14px">2. Preencha cada momento. Para acrescentar mais algum, toque no <b>+</b>:</p>
   <div class="cats" id="nvCats"></div>
   <div class="blocos" id="nvLista"></div>
   <p class="merr" id="nvErr" role="alert"></p>
@@ -323,6 +343,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <button class="btn" type="button" data-close>Cancelar</button>
   </div>
   <p class="msmall">Os horários são calculados sozinhos pela duração de cada momento (no louvor, pela soma das músicas). Depois de criar, dá para mudar tudo direto nos quadrados.</p>
+  </div>
 </div></div>
 
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="tund">Desfazer</button></div>
@@ -566,7 +587,25 @@ function pintaBlocos(foco){const hs=horarios();
     '<span class="bt"><button type="button" class="mini" data-bm="-1" aria-label="Subir '+C.n+'"'+(i?'':' disabled')+'>↑</button><button type="button" class="mini" data-bm="1" aria-label="Descer '+C.n+'"'+(i<blocos.length-1?'':' disabled')+'>↓</button><button type="button" class="mini del" data-bx aria-label="Tirar '+C.n+'">×</button></span></div>'+
     '<div class="cps">'+C.f.map(x=>campo(b,i,x)).join('')+'</div></div>'}).join(''):'<div class="vazio">Nenhum momento ainda. Toque em um dos botões <b>+</b> acima.</div>';
   if(foco!=null){const el=nvLista.querySelector('[data-b="'+foco+'"] input');if(el){el.focus();el.scrollIntoView({block:'nearest'})}}}
-function abreNovo(){blocos=SIMPLES.map(novoBloco);document.getElementById('nvNome').value='';nvIni.value='19:00';nvErr.textContent='';pintaBlocos();abre('mdNovo')}
+/* passo 1: escolher os momentos (e quantas vezes) */
+let qtd={};
+const nvEsc=document.getElementById('nvEsc'),nvP1=document.getElementById('nvP1'),nvP2=document.getElementById('nvP2');
+function pintaEsc(){nvEsc.innerHTML=CATS.map(c=>{const n=qtd[c.c]||0;return '<div class="op '+c.c+' s'+(n?' on':'')+'" data-c="'+c.c+'">'+
+  '<label><input type="checkbox" data-t'+(n?' checked':'')+'> '+c.n+'</label>'+
+  '<span class="qt"><button type="button" class="mini" data-q="-1" aria-label="Menos '+c.n+'"'+(n?'':' disabled')+'>−</button><b aria-label="Quantidade de '+c.n+'">'+n+'</b><button type="button" class="mini" data-q="1" aria-label="Mais '+c.n+'">+</button></span></div>'}).join('')}
+nvEsc.addEventListener('change',e=>{const op=e.target.closest('[data-c]');if(!op||!e.target.hasAttribute('data-t'))return;qtd[op.dataset.c]=e.target.checked?1:0;pintaEsc();nvEsc.querySelector('[data-c="'+op.dataset.c+'"] input').focus()});
+nvEsc.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const c=b.closest('[data-c]').dataset.c;qtd[c]=Math.max(0,Math.min(20,(qtd[c]||0)+(+b.dataset.q)));pintaEsc();
+  const nb=nvEsc.querySelector('[data-c="'+c+'"] [data-q="'+b.dataset.q+'"]');(nb&&!nb.disabled?nb:nvEsc.querySelector('[data-c="'+c+'"] input')).focus()});
+function passo(n){nvP1.hidden=n!==1;nvP2.hidden=n!==2;(n===1?nvEsc.querySelector('input'):document.getElementById('nvNome')).focus()}
+function abreNovo(){qtd={};SIMPLES.forEach(c=>qtd[c]=1);blocos=[];document.getElementById('nvNome').value='';nvIni.value='19:00';nvErr.textContent='';document.getElementById('nvErr1').textContent='';pintaEsc();abre('mdNovo');passo(1)}
+document.getElementById('nvCont').addEventListener('click',()=>{
+  const novos=[];CATS.forEach(c=>{for(let k=0;k<(qtd[c.c]||0);k++)novos.push(c.c)});
+  if(!novos.length){document.getElementById('nvErr1').textContent='Escolha pelo menos um momento.';return}
+  /* mantém o que já foi preenchido se voltar e continuar de novo */
+  const sobra={};blocos.forEach(b=>(sobra[b.c]=sobra[b.c]||[]).push(b));
+  blocos=novos.map(c=>sobra[c]&&sobra[c].length?sobra[c].shift():novoBloco(c));
+  nvErr.textContent='';pintaBlocos();passo(2)});
+document.getElementById('nvVolta').addEventListener('click',()=>{qtd={};blocos.forEach(b=>qtd[b.c]=(qtd[b.c]||0)+1);pintaEsc();passo(1)});
 document.getElementById('nvCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;blocos.push(novoBloco(b.dataset.cat));pintaBlocos(blocos.length-1)});
 nvLista.addEventListener('input',e=>{const t=e.target,bl=t.closest('[data-b]');if(!bl)return;const b=blocos[+bl.dataset.b];
   if(t.dataset.it!=null){b.it[+t.dataset.it][t.dataset.k]=t.value;if(t.dataset.k==='m')atualizaHoras();return}
