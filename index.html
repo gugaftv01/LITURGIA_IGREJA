@@ -451,7 +451,7 @@ function plano(){const exp=[];let cur=null;
 let P={exp:[],k:-1,atraso:null};
 function celH(r,i){if(edit)return r.h;const h=hora(r.h),ov=r.h&&sem(r.h)?'<s class="ov">'+r.h+'</s>':'';
   /* horário novo em cima (destaque), o antigo riscado embaixo */
-  if(r.ok&&r.t!=null)return '<span class="nv done">✓ '+fmt(r.t)+'</span>'+ov;
+  if(r.ok&&r.t!=null)return '<span class="nv done">✓ '+fmt(r.t)+'</span>'+(h!=null?ov:(r.h&&sem(r.h)?'<span class="ov du">'+r.h+'</span>':''));
   if(r.nh!=null){const d=h!=null?r.nh-h:0;return '<span class="nv '+(d>0?'late':d<0?'early':'')+'">'+fmt(r.nh)+'</span>'+ov}
   if(P.atraso&&i>P.k&&h!=null&&!r.ok)return '<span class="nv '+(P.atraso>0?'late':'early')+'">'+fmt(h+P.atraso)+'</span>'+ov;
   return r.h}
@@ -494,7 +494,7 @@ let antes=null;
 tb.addEventListener('focusin',e=>{if(e.target.matches('td.e[contenteditable]'))antes=clone(rows)});
 tb.addEventListener('focusout',e=>{const td=e.target;if(!td.matches||!td.matches('td.e[contenteditable]'))return;
   const r=rows[td.closest('tr').dataset.i],k=td.dataset.k,v=limpa(td.innerHTML);
-  if(v!==r[k]){if(antes){hist.push(antes);bUndo.disabled=false}r[k]=v;salva()}
+  if(v!==r[k]){if(antes){hist.push(antes);if(hist.length>50)hist.shift();bUndo.disabled=false}r[k]=v;salva()}
   td.innerHTML=v;antes=null});
 tb.addEventListener('keydown',e=>{if(e.target.matches('td.e[contenteditable]')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.blur()}
   else if(e.target.matches('td.th')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abreHora(+e.target.closest('tr').dataset.i)}});
@@ -510,7 +510,9 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
  function medir(){const tit=rows.map((r,i)=>r.s?i:-1).filter(i=>i>-1);
    return tit.map((i,k)=>{const f=blocoDe(i),t=hora(rows[i].h),tn=k+1<tit.length?hora(rows[tit[k+1]].h):null;
      let soma=0;for(let j=i+1;j<f;j++)soma+=dur(rows[j].h)||0;
-     let len=t!=null&&tn!=null?tn-t:soma;if(len<0)len+=1440;if(len>720)len=soma;return {r:rows[i],t,len}})}
+     let len=t!=null&&tn!=null?tn-t:soma;if(len<0)len+=1440;if(len>720)len=soma;
+     if(k===tit.length-1&&!len)len=5;/* último momento sem duração: 5 min */
+     return {r:rows[i],t,len}})}
  function limpa(){tb.querySelectorAll('.arr,.alvo,.alvo-fim').forEach(x=>x.classList.remove('arr','alvo','alvo-fim'));document.body.classList.remove('arrastando')}
  function alvo(y){/* título antes do qual soltar; -1 = no fim */
    const ts=[...tb.querySelectorAll('tr.s')];for(const tr of ts){const b=tr.getBoundingClientRect();if(y<b.top+b.height/2)return +tr.dataset.i}return -1}
@@ -533,7 +535,8 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
    const antigos=medir();snap();const bloco=rows.splice(i,f-i);let pos=a===-1?rows.length:(a>i?a-(f-i):a);rows.splice(pos,0,...bloco);
    recalcula(antigos);salva();draw();aviso('Momento "'+sem(bloco[0].a)+'" mudou de lugar',true);
    const tr=tb.rows[pos];if(tr){tr.scrollIntoView({block:'nearest'});tr.classList.add('movido');setTimeout(()=>tr.classList.remove('movido'),1200)}};
- document.addEventListener('pointerup',fim);document.addEventListener('pointercancel',fim);
+ const fimSeguro=e=>{const arrastava=!!dg;fim(e);if(arrastava)setTimeout(()=>{semClique=false},350)};
+ document.addEventListener('pointerup',fimSeguro);document.addEventListener('pointercancel',fimSeguro);
  /* depois de arrastar, o soltar não conta como toque (não abre o horário nem edita) */
  tb.addEventListener('click',e=>{if(semClique){semClique=false;e.stopPropagation();e.preventDefault()}},true);
  tb.addEventListener('contextmenu',e=>{if(e.target.closest('tr.s'))e.preventDefault()});
