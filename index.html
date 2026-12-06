@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigília Jovem – Liturgia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Inter:wght@400;500;700&family=Montserrat:wght@400;500;700&family=Poppins:wght@400;500;700&family=Nunito:wght@400;600;800&family=Lora:wght@400;500;700&display=swap">
+<style>
+/* VOICE: a planilha oficial da vigília, igual à do Google Drive
+   IDEA: a mesma tabela, com quadrado para marcar e modo de edição
+   PICTURE: a grade colorida por tipo de momento
+   COLOUR and TYPE: barra azul-marinho, cabeçalho roxo, faixas por tipo como na planilha; Roboto
+   LAYOUT: tabela no computador; no celular cada linha vira um bloco empilhado */
+:root{color-scheme:light;--t1:#1c1c4f;--t2:#3c3a9e;--font:Roboto;--fs:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#1f1f1f;font:var(--fs)/1.38 var(--font),Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 12px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .info{flex:1;font-size:13px;color:#555;min-width:180px}
+.btn{font:inherit;font-weight:500;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #c7c7c7;background:#fff;color:#1f1f1f;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f1f3f4}
+.btn.pri{background:var(--t2);border-color:var(--t2);color:#fff}
+.btn.pri:hover{filter:brightness(.9)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,select:focus-visible{outline:3px solid #3c3a9e;outline-offset:2px}
+.btn[hidden]{display:none}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #c7c7c7}
+table{border-collapse:collapse;width:100%;min-width:760px;table-layout:fixed}
+body.ed table{min-width:1000px}
+col.c0{width:52px}col.c1{width:82px}col.c3{width:28%}col.c4{width:21%}col.c5{width:0}
+body.ed col.c5{width:290px}
+td,th{border:1px solid #d0d7e2;padding:5px 6px;vertical-align:middle;text-align:left;word-wrap:break-word}
+.tt th{background:var(--t1);color:#fff;font-size:1.36em;font-weight:700;text-align:center;padding:13px 8px;border-color:var(--t1)}
+.hd th{background:var(--t2);color:#fff;font-weight:700;font-size:1em;padding:9px 6px;border-color:var(--t2)}
+#main .hd th:first-child{background:#fff;border-color:#d0d7e2}
+.ac{display:none}
+body.ed .ac{display:table-cell}
+.hd th.ac{background:#fff;color:#555;border-color:#d0d7e2;font-weight:500}
+td.ck,td.ac{text-align:center;background:#fff!important}
+td.ac,td.ac *{font-weight:400}
+td.h{text-align:center;white-space:nowrap}
+tr.s td{font-weight:700}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--t1);cursor:pointer;vertical-align:middle}
+input[type=checkbox]:focus-visible{outline:3px solid #3c3a9e;outline-offset:2px}
+tr.done td:not(.ck):not(.ac):not(.h){opacity:.45;text-decoration:line-through}
+tr.done td.h{color:#777}
+.ov{display:block;font-size:.8em;color:#888;font-weight:400}
+.nv{display:block;font-weight:700}
+.nv.late{color:#b3261e}.nv.early{color:#137333}
+.mk{display:block;font-size:.78em;font-weight:700;color:#137333;text-decoration:none}
+.info.late{color:#b3261e;font-weight:500}.info.early{color:#137333;font-weight:500}
+body.ed tr.done td{opacity:1!important;text-decoration:none!important}
+/* edição */
+body.ed td.e{cursor:text;box-shadow:inset 0 0 0 1px rgba(60,58,158,.18)}
+body.ed td.e:hover{box-shadow:inset 0 0 0 2px rgba(60,58,158,.45)}
+td.e:focus{outline:none;box-shadow:inset 0 0 0 2px #3c3a9e!important;background:#fff!important}
+td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
+.ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
+.ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
+.ac label{display:inline-flex;align-items:center;gap:3px;font-size:12px;cursor:pointer}
+.ac label input{width:16px;height:16px}
+.mini{font:inherit;font-size:13px;height:32px;min-width:32px;padding:0 7px;border-radius:6px;border:1px solid #c7c7c7;background:#fff;cursor:pointer}
+.mini:hover{background:#f1f3f4}
+.mini.del{color:#b3261e;border-color:#f0b8b3}
+.mini.del:hover{background:#fdecea}
+.mini:focus-visible{outline:3px solid #3c3a9e;outline-offset:1px}
+.ac .conf{font-size:12px;font-weight:700;color:#b3261e;width:100%}
+.addrow{display:none;margin-top:10px}
+body.ed .addrow{display:flex;gap:8px;flex-wrap:wrap}
+/* cores por tipo, como na planilha (normal / suave / forte) */
+td{background:var(--bg,#fff)}
+.rec,.fim{--bg:#e3e8f2}.bco{--bg:#fff}
+.louv{--bg:#eef6fe}.louv.s{--bg:#b9e0fb}
+.mus{--bg:#f6f2fe}.mus.s{--bg:#dcd3fb}
+.ora{--bg:#fef9e9}.ora.s{--bg:#fce28a}
+.msg{--bg:#eefbf3}.msg.s{--bg:#b8f0cf}
+.sor{--bg:#fff7ec}.sor.s{--bg:#fdd3a8}
+.peca{--bg:#fff0f2}.peca.s{--bg:#fcccd4}
+.din{--bg:#effafb}.din.s{--bg:#c6eef0}
+[data-int=suave] .rec,[data-int=suave] .fim{--bg:#eef1f7}
+[data-int=suave] .louv{--bg:#f7fbff}[data-int=suave] .louv.s{--bg:#d8eefd}
+[data-int=suave] .mus{--bg:#fbf9ff}[data-int=suave] .mus.s{--bg:#ece7fd}
+[data-int=suave] .ora{--bg:#fffcf2}[data-int=suave] .ora.s{--bg:#fdf0bd}
+[data-int=suave] .msg{--bg:#f7fdf9}[data-int=suave] .msg.s{--bg:#dcf7e8}
+[data-int=suave] .sor{--bg:#fffbf6}[data-int=suave] .sor.s{--bg:#fee6cf}
+[data-int=suave] .peca{--bg:#fff8f9}[data-int=suave] .peca.s{--bg:#fde2e7}
+[data-int=suave] .din{--bg:#f8fdfd}[data-int=suave] .din.s{--bg:#e0f6f7}
+[data-int=forte] .rec,[data-int=forte] .fim{--bg:#c9d3e6}
+[data-int=forte] .louv{--bg:#d6ecfd}[data-int=forte] .louv.s{--bg:#7cc4f5}
+[data-int=forte] .mus{--bg:#ece6fd}[data-int=forte] .mus.s{--bg:#b9a8f5}
+[data-int=forte] .ora{--bg:#fdf0c4}[data-int=forte] .ora.s{--bg:#f8cf45}
+[data-int=forte] .msg{--bg:#d5f6e3}[data-int=forte] .msg.s{--bg:#7ee0a8}
+[data-int=forte] .sor{--bg:#fee6cc}[data-int=forte] .sor.s{--bg:#fbb470}
+[data-int=forte] .peca{--bg:#fde0e5}[data-int=forte] .peca.s{--bg:#f7a0b0}
+[data-int=forte] .din{--bg:#d7f3f5}[data-int=forte] .din.s{--bg:#8fdde2}
+b{font-weight:700}
+.note{font-size:13px;color:#555;margin-top:12px;max-width:760px}
+.md{position:fixed;inset:0;z-index:20;background:rgba(20,20,50,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.md[hidden]{display:none}
+.mbox{position:relative;background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:calc(100dvh - 28px);overflow:auto;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-size:15px;line-height:1.45}
+.mbox.wide{max-width:760px}
+.mbox h2{margin:0 36px 8px 0;font-size:20px;color:#1c1c4f}
+.mbox h3{margin:16px 0 4px;font-size:16px;color:#1c1c4f}
+.mbox p{margin:6px 0}
+.mbox ol{margin:4px 0 0;padding-left:22px}.mbox li{margin:3px 0}
+.mx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#f1f3f4;font-size:22px;cursor:pointer}
+.mx:hover{background:#e3e5e8}.mx:focus-visible{outline:3px solid #3c3a9e}
+.mact{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.msmall{font-size:13px;color:#555}
+.merr{font-size:13px;color:#b3261e;min-height:1em}
+table.ex{min-width:520px;margin-top:8px}
+table.ex td,table.ex th{font-size:13px;padding:4px 6px}
+.ap h3{margin:14px 0 6px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{font:inherit;font-size:13px;font-weight:500;min-height:44px;padding:4px 12px 4px 6px;border-radius:999px;border:2px solid #d0d7e2;background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.sw button i{display:inline-flex;width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none}
+.sw button i b{flex:1}
+.sw button[aria-pressed=true]{border-color:var(--t2);box-shadow:0 0 0 2px var(--t2)}
+.sw button:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+.prev{margin-top:14px;border:1px solid #d0d7e2;border-radius:8px;overflow:hidden}
+.progbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px;border:1px solid #d0d7e2;border-radius:10px;background:#f7f8fb}
+.progbar label{font-weight:700;font-size:13px;color:#444}
+.progbar select{flex:1 1 200px;font:inherit;font-size:15px;min-height:40px;border:1px solid #c7c7c7;border-radius:8px;background:#fff;padding:0 8px}
+.nomeEv{outline:none;border-radius:4px;padding:0 3px;cursor:text}
+.nomeEv:hover{background:rgba(255,255,255,.12)}
+.nomeEv:focus{background:rgba(255,255,255,.2);box-shadow:0 0 0 2px #fff}
+td.e[contenteditable=true]{cursor:text}
+td.e[contenteditable=true]:hover{box-shadow:inset 0 0 0 1px rgba(60,58,158,.35)}
+td.th{cursor:pointer}
+td.th:hover{box-shadow:inset 0 0 0 2px rgba(60,58,158,.45)}
+td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
+.fl{display:block;font-size:13px;font-weight:700;color:#444;margin:8px 0 4px}
+.inp{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid #c7c7c7;border-radius:8px}
+.inp:focus{outline:none;border-color:var(--t2);box-shadow:0 0 0 2px var(--t2)}
+.nvtop{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{font:inherit;font-size:14px;font-weight:700;min-height:42px;padding:0 12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:var(--bg);cursor:pointer}
+.cats button:hover{filter:brightness(.95)}
+.cats button:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+.blocos{display:grid;gap:8px;margin-top:12px}
+.bloco{background:var(--bg);border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:8px 10px}
+.bloco .cab{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bloco .hr{font-weight:800;font-size:16px;min-width:52px}
+.bloco .cn{flex:1;font-size:15px}
+.bloco .cps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 8px;align-items:end}
+.bloco label,.bloco .lb{display:block;font-size:11px;font-weight:700;color:#555;margin-bottom:2px}
+.bloco input{width:100%;font:inherit;font-size:15px;min-height:38px;padding:4px 8px;border:1px solid rgba(0,0,0,.18);border-radius:6px;background:#fff}
+.bloco input:focus{outline:none;border-color:var(--t2);box-shadow:0 0 0 2px var(--t2)}
+.bloco .bt{display:flex;gap:4px}
+.bloco .mus-l{grid-column:1 / -1}
+.bloco .itm{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.bloco .itm .nº{font-weight:700;min-width:16px;text-align:right}
+.bloco .itm input:not(.min){flex:1}
+.bloco .itm .min{width:64px;flex:none}
+.bloco .itm .un{font-size:12px;color:#555}
+.bloco .addm{font-weight:700}
+.vazio{padding:14px;text-align:center;color:#666;border:1px dashed #c7c7c7;border-radius:10px}
+@media(max-width:700px){.nvtop{grid-template-columns:1fr 120px}.bloco .cps{grid-template-columns:1fr}.progbar select{flex-basis:100%}}
+.toast{max-width:92vw;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1c4f;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:9}
+.toast[hidden]{display:none}
+.toast button{font:inherit;font-weight:700;color:#ffd65c;background:none;border:0;cursor:pointer;padding:4px}
+@media screen and (max-width:700px){
+  body{font-size:calc(var(--fs) + 1px)}
+  .wrap{padding:10px 8px 32px}
+  .bar{gap:6px}.bar .info{width:100%;flex:none;order:-1}
+  .bar .btn{flex:1 1 auto;padding:0 10px;font-size:13px;min-height:42px}
+  .scroll{overflow:visible;border:0}
+  #main,body.ed #main{display:block;min-width:0;table-layout:auto}
+  #main colgroup,#main .hd{display:none}
+  #main thead,#main tbody,#main .tt{display:block}
+  #main .tt th{display:block;border-radius:10px 10px 0 0;font-size:1.12em;padding:12px 10px}
+  #main tbody{border:1px solid #d0d7e2;border-top:0;border-radius:0 0 10px 10px;overflow:hidden}
+  #main tbody tr{display:grid;grid-template-columns:42px 64px minmax(0,1fr);background:var(--bg,#fff);border-top:1px solid #d0d7e2}
+  #main tbody tr.s{border-top:2px solid rgba(0,0,0,.08)}
+  #main tbody td{display:block;border:0;padding:7px 6px;background:transparent}
+  #main td.ck{grid-row:1 / span 3;background:transparent!important;padding-top:9px}
+  #main td.h{text-align:left;font-weight:700;color:#333}
+  #main tr:not(.s) td.h{font-weight:500;color:#555}
+  #main td[data-k=a]{font-size:1.02em}
+  #main td[data-k=w],#main td[data-k=so]{grid-column:2 / -1;padding-top:0;font-size:.95em}
+  #main td[data-k=w]:not(:empty)::before{content:"Responsáveis: ";font-weight:400;color:#666}
+  #main td[data-k=so]:not(:empty)::before{content:"Som: ";font-weight:400;color:#666}
+  body:not(.ed) #main td[data-k=w]:empty,body:not(.ed) #main td[data-k=so]:empty,body:not(.ed) #main tr td.h:empty{display:none}
+  body:not(.ed) #main tr td.h:empty+td{grid-column:2 / -1}
+  #main td.ac{grid-column:1 / -1;background:rgba(255,255,255,.75)!important;padding:8px}
+  body.ed #main td.ac{display:block}
+  body:not(.ed) #main td.ac{display:none}
+  .ac select{max-width:none}
+  .mini{height:38px;min-width:38px}
+  table.ex{min-width:0}
+}
+@page{size:A4 landscape;margin:10mm}
+@media print{.progbar{display:none!important}}
+@media print{
+  .bar,.addrow,.note,.toast,.md,.ac,.ck,#main colgroup,#main .hd th:first-child{display:none!important}
+  #main{table-layout:auto}#main td.h{width:70px}#main td:nth-child(4){width:25%}#main td:nth-child(5){width:20%}
+  td.e:empty::before{content:none!important}
+  .wrap{max-width:none;padding:0}.scroll{overflow:visible;border:0}
+  table{min-width:0!important;font-size:11.5px}
+  td,th{padding:3px 5px}
+  .tt th{font-size:16px;padding:8px}
+  tr{break-inside:avoid}
+  thead{display:table-header-group}
+  tr.done td{opacity:1!important;text-decoration:none!important}
+  td.e{box-shadow:none!important}
+  .nv,.mk{display:none!important}.ov{display:inline!important;text-decoration:none;font-size:1em;color:inherit;font-weight:inherit}
+  td.e:not(:empty)::before{content:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="progbar">
+    <label for="selProg">Programação</label>
+    <select id="selProg"></select>
+    <button class="btn pri" id="novaProg" type="button">+ Nova programação</button>
+    <button class="btn" id="apagaProg" type="button">🗑 Apagar esta</button>
+  </div>
+  <div class="bar">
+    <span class="info" id="cont" aria-live="polite"></span>
+    <button class="btn" id="desfazer" type="button" disabled>↶ Desfazer</button>
+    <button class="btn" id="limpar" type="button">Desmarcar tudo</button>
+    <button class="btn" id="restaurar" type="button" hidden>Voltar à planilha original</button>
+    <button class="btn" id="imprimir" type="button">🖨 Imprimir</button>
+    <button class="btn" id="aparencia" type="button">🎨 Cor e fonte</button>
+    <button class="btn" id="ajuda" type="button" aria-label="Ajuda">? Ajuda</button>
+    <button class="btn pri" id="editar" type="button" aria-pressed="false">✎ Editar</button>
+  </div>
+  <div class="scroll">
+    <table id="main">
+      <colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>
+      <thead>
+        <tr class="tt"><th colspan="6"><span id="nomeEv" class="nomeEv" contenteditable="true" spellcheck="false" aria-label="Nome do evento (toque para editar)">VIGÍLIA JOVEM</span> | PROGRAMAÇÃO OFICIAL</th></tr>
+        <tr class="hd"><th aria-label="Feito"></th><th>Horário</th><th>Liturgia / Atividade</th><th>Integrantes / Responsáveis</th><th>Sonoplastia</th><th class="ac">Cor · linha</th></tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div class="addrow"><button class="btn" type="button" data-add="1">+ Acrescentar título de momento</button><button class="btn" type="button" data-add="0">+ Acrescentar linha</button></div>
+  <p class="note" id="nota">Marque o quadrado quando cada momento <b>começar</b>: a página anota a hora e, se estiver atrasado ou adiantado, ajusta sozinha os próximos horários (o horário previsto fica riscado em cima). Toque em qualquer quadrado para mudar o texto ali mesmo. Toque no <b>horário</b> para colocar um novo (o antigo fica riscado). Use <b>Editar</b> para cores, apagar, mover ou acrescentar linhas.</p>
+</div>
+<div class="md" id="mdPrint" hidden role="dialog" aria-modal="true" aria-labelledby="mpT"><div class="mbox">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="mpT">Imprimir a programação</h2>
+  <p>Sai a tabela como está agora, com as suas edições, em folha A4 deitada. Os botões não aparecem na impressão.</p>
+  <div class="mact">
+    <button class="btn pri" type="button" id="pBaixar">⬇ Baixar para imprimir</button>
+    <button class="btn" type="button" id="pAgora">Imprimir agora</button>
+  </div>
+  <p class="msmall"><b>Baixar para imprimir</b> salva um arquivo. Abra o arquivo e a janela de impressão aparece sozinha (no celular, use “Imprimir” ou “Compartilhar → Imprimir” do navegador).<br><b>Imprimir agora</b> funciona quando a página está aberta direto no navegador; dentro do app do Claude ela pode não abrir. No computador, também dá para usar <b>Ctrl+P</b> (<b>Cmd+P</b> no Mac).</p>
+  <p class="merr" id="pErr" role="alert"></p>
+</div></div>
+
+<div class="md" id="mdAjuda" hidden role="dialog" aria-modal="true" aria-labelledby="maT"><div class="mbox wide">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="maT">Como montar uma programação</h2>
+  <p>Cada momento tem uma <b>linha de título</b> (faixa colorida, com o horário de início) e, embaixo, as <b>linhas</b> do que acontece nele (com a duração). Uma estrutura simples fica assim:</p>
+  <div class="scroll"><table class="ex">
+    <colgroup><col style="width:70px"><col><col style="width:28%"><col style="width:22%"></colgroup>
+    <thead><tr class="hd"><th>Horário</th><th>Liturgia / Atividade</th><th>Integrantes / Responsáveis</th><th>Sonoplastia</th></tr></thead>
+    <tbody id="exTb"></tbody>
+  </table></div>
+  <h3>Passo a passo</h3>
+  <ol>
+    <li>Para começar do zero, toque em <b>+ Nova programação</b>: escolha os momentos com o <b>+</b> e coloque os responsáveis.</li>
+    <li>Toque em qualquer quadrado e escreva ali mesmo. <b>Enter</b> confirma. Toque no nome do evento, na barra de cima, para trocar.</li>
+    <li>Toque no <b>horário</b> para colocar um horário novo: o antigo fica riscado.</li>
+    <li>Para cores e linhas, toque em <b>✎ Editar</b>.</li>
+    <li>Para um momento novo, use <b>+ Acrescentar título de momento</b> e escolha a cor (Recepção, Louvor, Oração, Mensagem/pregador, Música especial…).</li>
+    <li>Use <b>+</b> na linha para colocar uma linha logo abaixo, <b>↑ ↓</b> para mudar de lugar e <b>Apagar</b> para tirar.</li>
+    <li>No dia, marque o quadrado quando cada momento <b>começar</b>. Os próximos horários se ajustam ao atraso ou adiantamento (vermelho = atrasado, verde = adiantado).</li>
+    <li>Errou? <b>↶ Desfazer</b>. Terminou? <b>✓ Concluir edição</b> e depois <b>🖨 Imprimir</b>.</li>
+  </ol>
+  <div class="mact">
+    <button class="btn pri" type="button" id="usarModelo">+ Nova programação com este modelo</button>
+    <button class="btn" type="button" data-close>Fechar</button>
+  </div>
+  <p class="msmall">Abre o montador com Recepção, Louvor, Oração, Mensagem e Música especial já colocados. A programação atual não é apagada.</p>
+</div></div>
+
+<div class="md" id="mdAp" hidden role="dialog" aria-modal="true" aria-labelledby="mcT"><div class="mbox wide ap">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="mcT">Cor e fonte</h2>
+  <p class="msmall">As mudanças aparecem na hora, na tela e na impressão.</p>
+  <h3>Tom das cores (título e cabeçalho)</h3><div class="sw" id="swTom"></div>
+  <h3>Intensidade das faixas</h3><div class="sw" id="swInt"></div>
+  <h3>Fonte</h3><div class="sw" id="swFonte"></div>
+  <h3>Tamanho da letra</h3><div class="sw" id="swTam"></div>
+  <div class="prev"><table class="ex" style="margin:0;min-width:0"><thead><tr class="tt"><th colspan="3" style="font-size:1.1em;padding:8px">VIGÍLIA JOVEM | PROGRAMAÇÃO OFICIAL</th></tr><tr class="hd"><th style="width:70px">Horário</th><th>Liturgia / Atividade</th><th>Sonoplastia</th></tr></thead>
+    <tbody><tr class="louv s"><td class="h">16h30</td><td>Louvor</td><td></td></tr><tr class="louv"><td class="h">5 min</td><td>1 Descansar</td><td>🚨 Início louvor</td></tr><tr class="ora s"><td class="h">16h50</td><td>Momento de oração</td><td></td></tr><tr class="msg s"><td class="h">16h55</td><td>Mensagem</td><td></td></tr></tbody></table></div>
+  <div class="mact"><button class="btn" type="button" id="apPadrao">Voltar ao padrão da planilha</button><button class="btn pri" type="button" data-close>Pronto</button></div>
+</div></div>
+
+<div class="md" id="mdHora" hidden role="dialog" aria-modal="true" aria-labelledby="mhT"><div class="mbox">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="mhT">Novo horário</h2>
+  <p id="mhInfo" class="msmall"></p>
+  <label class="fl" for="mhIn">Novo horário</label>
+  <input id="mhIn" class="inp" type="time" step="60">
+  <div class="mact">
+    <button class="btn pri" type="button" id="mhSalvar">Salvar</button>
+    <button class="btn" type="button" id="mhAgora">Agora</button>
+    <button class="btn" type="button" id="mhTirar">Voltar ao horário original</button>
+  </div>
+  <p class="msmall">O horário antigo fica riscado e os próximos momentos se ajustam a partir deste.</p>
+</div></div>
+
+<div class="md" id="mdNovo" hidden role="dialog" aria-modal="true" aria-labelledby="mnT"><div class="mbox wide">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="mnT">Nova programação</h2>
+  <div class="nvtop">
+    <div><label class="fl" for="nvNome">Nome do evento</label><input id="nvNome" class="inp" type="text" placeholder="Ex.: CULTO JOVEM" maxlength="60"></div>
+    <div><label class="fl" for="nvIni">Começa às</label><input id="nvIni" class="inp" type="time" value="19:00" step="60"></div>
+  </div>
+  <p class="fl" style="margin-top:14px">Toque no <b>+</b> para acrescentar cada momento:</p>
+  <div class="cats" id="nvCats"></div>
+  <div class="blocos" id="nvLista"></div>
+  <p class="merr" id="nvErr" role="alert"></p>
+  <div class="mact">
+    <button class="btn pri" type="button" id="nvCriar">Criar programação</button>
+    <button class="btn" type="button" data-close>Cancelar</button>
+  </div>
+  <p class="msmall">Os horários são calculados sozinhos pela duração de cada momento (no louvor, pela soma das músicas). Depois de criar, dá para mudar tudo direto nos quadrados.</p>
+</div></div>
+
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="tund">Desfazer</button></div>
+<script>
+{
+const L='Bianca, Thiago B, Sophia, Vitória e Anyele',P0='Dhennyfer / Geovanna / João / Jadson / Milton',S='Janaínna e Pedro';
+const R=[
+ ['rec',1,'16h20','Recepção','Gaby, Leisse e Caio.','V. Gustavo e Marcela'],
+ ['louv',1,'16h30','Louvor','',''],
+ ['louv',0,'','Boas vindas + Oração',L,'🚨 Microfones'],
+ ['louv',0,'5 min','1 Descansar','','🚨 Início louvor'],
+ ['louv',0,'5 min','2 Por que Ele vive','',''],
+ ['louv',0,'5 min','2 Cordeiro de Deus','',''],
+ ['mus',1,'16h45','Música Especial 1','',''],
+ ['mus',0,'5 min','Queres mesmo ver Cristo Voltar','Sophia','🚨 música especial'],
+ ['ora',1,'16h50','Momento de oração 1','',''],
+ ['ora',0,'5 min','Oração em trio. <b class="k">Feita de pé.</b> Motivo 1: Clamar a Deus pelo agir dEle durante a vigília. Motivo 2: 1 pedido de cada 1 do trio.','Maria Eduarda','🚨 Fundo oração'],
+ ['msg',1,'16h55','Mensagem','',''],
+ ['msg',0,'40 min','O Selamento','Weksley','🚨 Microfone'],
+ ['ora',1,'17h35','Momento de oração 2','',''],
+ ['ora',0,'5 min','Pregador decide','Weksley','🚨 Fundo oração'],
+ ['sor',1,'17h40','Sorteio','',''],
+ ['sor',0,'5 min','4 brindes',S,'🚨 Fundo sorteio'],
+ ['louv',1,'17h45','Louvor','',''],
+ ['louv',0,'5 min','1 Rei dos Reis',L,'🚨 Início Louvor'],
+ ['louv',0,'5 min','2 Falar com Deus','',''],
+ ['peca',1,'17h55','Peça / part 1','',''],
+ ['peca',0,'15 min','Até o fim (ATO 01)',P0,''],
+ ['mus',1,'18h10','Música especial 2','',''],
+ ['mus',0,'5 min','Quando o Espírito soprar','Jadson','🚨 Música especial'],
+ ['ora',1,'18h15','Momento de Oração 3','',''],
+ ['ora',0,'5 min','Oração em família. <b class="k">Feita de joelhos.</b> Motivo 1: Derramamento do Espírito Santo. Motivo 2: Reavivamento da vida Espiritual do nosso Lar 🏠','Gabriel Lima','🚨 Fundo oração'],
+ ['msg',1,'18h20','Mensagem','',''],
+ ['msg',0,'40 min','A chuva serôdia','Jonas','🚨 Microfone'],
+ ['ora',1,'19h','Momento de oração 4','',''],
+ ['ora',0,'5 min','Pregador decide','Jonas','🚨 Fundo Oração'],
+ ['sor',1,'19h05','Sorteio','',''],
+ ['sor',0,'5 min','4 brindes',S,'🚨 Fundo sorteio'],
+ ['din',1,'19h10','Dinâmica 1','',''],
+ ['din',0,'10 min','1 brinde','Thiago B','🚨 Microfone'],
+ ['louv',1,'19h20','Louvor','',''],
+ ['louv',0,'5 min','1 A minha Esperança',L,'🚨 Início Louvor'],
+ ['louv',0,'5 min','2 O melhor lugar do mundo','',''],
+ ['peca',1,'19h30','Peça / part 2','',''],
+ ['peca',0,'15 min','Até o fim (ATO 02)',P0,''],
+ ['mus',1,'19h45','Música especial 3','',''],
+ ['mus',0,'5 min','Pra quem nada tem','Vitória','🚨 Música Especial'],
+ ['ora',1,'19h50','Momento de Oração 5','',''],
+ ['ora',0,'5 min','Oração em duplas (mas não pode ser com alguém da sua igreja). <b class="k">Feito como cada dupla preferir.</b> Motivo 1: Força a Deus para vencermos os desafios e perseguições diárias. Motivo 2: Abandono dos pecados acariciados','Maria Eduarda','🚨 Fundo oração'],
+ ['msg',1,'19h55','Mensagem','',''],
+ ['msg',0,'40 min','A sacudidura','Jorge','🚨 Microfone'],
+ ['ora',1,'20h35','Momento de oração 6','',''],
+ ['ora',0,'5 min','Pregador decide','Jorge','🚨 Fundo oração'],
+ ['sor',1,'20h40','Sorteio','',''],
+ ['sor',0,'5 min','5 brindes',S,'🚨 Fundo sorteio'],
+ ['din',1,'20h45','Dinâmica 2','',''],
+ ['din',0,'10 min','1 brinde','Gabriel','🚨 Microfone'],
+ ['louv',1,'20h55','Louvor','',''],
+ ['louv',0,'5 min','1 Brilhar por ti',L,'🚨 Início Louvor'],
+ ['louv',0,'5 min','2 Cordeiro de Deus','',''],
+ ['mus',1,'21h05','Música Especial 4','',''],
+ ['mus',0,'5 min','Falta você','Marlus','🚨 Música especial'],
+ ['ora',1,'21h10','Momento de oração 7','',''],
+ ['ora',0,'5 min','Oração deve ser feita em um grande círculo que envolverá todos na vigília. (Primeiro cada um irá orar em silêncio por dois motivos, finalizaremos com o amém da Geovanna e todos juntos oraremos o Pai Nosso). Motivo 1: Clame por sua salvação. Motivo 2: Clame para que Deus desperte em você um espírito missionário.','Geovanna Farias','🚨 Fundo oração'],
+ ['msg',1,'21h15','Mensagem','',''],
+ ['msg',0,'40 min','O tempo de perseguição','Pr. Clebson','🚨 Microfone'],
+ ['peca',1,'21h55','Peça / part final','',''],
+ ['peca',0,'15 min','Até o fim (ATO 03)',P0,''],
+ ['fim',1,'22h10','Apelo e Oração final','Pr. Clebson','🚨 Microfone'],
+ ['fim',1,'22h20','Não tardará','Sonoplastia','🚨 Soltar logo após o amém.']
+];
+const TIPOS=[['rec','Recepção'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['fim','Final'],['bco','Sem cor']];
+const ORIG=R.map(r=>({c:r[0],s:!!r[1],h:r[2],a:r[3],w:r[4],so:r[5],ok:false}));
+const PKEY='liturgia-programas';
+const clone=x=>JSON.parse(JSON.stringify(x));
+let progs=null;try{progs=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
+if(!progs||!Array.isArray(progs.list)||!progs.list.length){let r0=clone(ORIG);
+  try{const g=JSON.parse(localStorage.getItem('vigilia-jovem-v2'));if(Array.isArray(g)&&g.length)r0=g}catch(e){}
+  progs={cur:'vigilia',list:[{id:'vigilia',nome:'VIGÍLIA JOVEM',rows:r0}]}}
+let prog=progs.list.find(p=>p.id===progs.cur)||progs.list[0];
+let rows=prog.rows,edit=false,hist=[];
+const tb=document.getElementById('tb'),cont=document.getElementById('cont'),bEd=document.getElementById('editar'),
+      bUndo=document.getElementById('desfazer'),bRest=document.getElementById('restaurar'),toast=document.getElementById('toast');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* guarda só texto e negrito */
+function limpa(html){const t=document.createElement('template');t.innerHTML=html;
+  const walk=n=>[...n.childNodes].map(c=>{
+    if(c.nodeType===3)return esc(c.textContent);
+    if(c.nodeType!==1)return '';
+    const tag=c.tagName,inner=walk(c);
+    if(tag==='B'||tag==='STRONG')return inner.trim()?'<b>'+inner+'</b>':inner;
+    if(tag==='BR')return ' ';
+    if(tag==='DIV'||tag==='P')return ' '+inner;
+    return inner}).join('');
+  return walk(t.content).replace(/\s+/g,' ').trim()}
+function grava(){try{localStorage.setItem(PKEY,JSON.stringify(progs))}catch(e){}}
+function salva(){prog.rows=rows;grava();conta()}
+function snap(){hist.push(clone(rows));if(hist.length>50)hist.shift();bUndo.disabled=false}
+/* ---------- horário inteligente ---------- */
+const sem=s=>String(s).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim();
+function hora(s){const m=sem(s).match(/^(\d{1,2})\s*[h:]\s*(\d{2})?$/i);if(!m)return null;const H=+m[1],M=+(m[2]||0);return H<24&&M<60?H*60+M:null}
+function dur(s){const x=sem(s).toLowerCase();let m=x.match(/^(\d+)\s*min/);if(m)return +m[1];m=x.match(/^(\d+)\s*h\s*(\d+)?\s*(min)?$/);return m&&!/^\d{1,2}h\d{2}$/.test(x)&&x.indexOf('min')>-1?+m[1]*60+(+(m[2]||0)):null}
+const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;const H=Math.floor(m/60),M=m%60;return H+'h'+(M<10?'0':'')+M};
+function plano(){const exp=[];let cur=null;
+  rows.forEach((r,i)=>{const h=hora(r.h);if(h!=null){cur=h;exp[i]=h}else{exp[i]=cur;const d=dur(r.h);if(cur!=null&&d)cur+=d}});
+  const real=r=>r.ok&&r.t!=null?r.t:(r.nh!=null?r.nh:null);
+  let k=-1,atraso=null;rows.forEach((r,i)=>{if(real(r)!=null&&exp[i]!=null){k=i}});
+  if(k>-1){atraso=real(rows[k])-exp[k];if(atraso>720)atraso-=1440;if(atraso<-720)atraso+=1440}
+  return {exp,k,atraso}}
+let P={exp:[],k:-1,atraso:null};
+function celH(r,i){if(edit)return r.h;let v=r.h;const h=hora(r.h);
+  if(r.nh!=null&&!(r.ok&&r.t!=null)){const d=h!=null?r.nh-h:0;v=(r.h?'<s class="ov">'+r.h+'</s>':'')+'<span class="nv '+(d>0?'late':d<0?'early':'')+'">'+fmt(r.nh)+'</span>'}
+  else if(P.atraso&&i>P.k&&h!=null&&!r.ok)v='<s class="ov">'+r.h+'</s><span class="nv '+(P.atraso>0?'late':'early')+'">'+fmt(h+P.atraso)+'</span>';
+  if(r.ok&&r.t!=null)v+='<small class="mk">✓ '+fmt(r.t)+'</small>';
+  return v}
+function conta(){const n=rows.filter(r=>r.ok).length;
+  let st='';if(!edit&&P.atraso!=null){const a=P.atraso;st=a===0?' · ⏱ No horário':a>0?' · ⏱ Atrasado '+a+' min, horários seguintes ajustados':' · ⏱ Adiantado '+(-a)+' min, horários seguintes ajustados'}
+  cont.textContent=(edit?'Modo de edição · ':'')+rows.length+' linhas'+(n?' · '+n+' marcadas':'')+st;
+  cont.classList.toggle('late',!edit&&P.atraso>0);cont.classList.toggle('early',!edit&&P.atraso<0);
+  bRest.hidden=!edit||prog.id!=='vigilia'}
+function opts(c){return TIPOS.map(([v,t])=>'<option value="'+v+'"'+(v===c?' selected':'')+'>'+t+'</option>').join('')}
+function cel(k,v,ph,cls,r){
+  if(k==='h'&&!edit&&r&&(r.s||hora(r.h)!=null||r.nh!=null))return '<td class="e h th" data-k="h" tabindex="0" role="button" aria-label="Horário '+esc(sem(r.h)||'sem horário')+'. Toque para colocar um novo">'+v+'</td>';
+  return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="true" spellcheck="false">'+v+'</td>'}
+function draw(){P=plano();
+  tb.innerHTML=rows.map((r,i)=>'<tr class="'+r.c+(r.s?' s':'')+(r.ok?' done':'')+'" data-i="'+i+'">'+
+    '<td class="ck"><input type="checkbox" aria-label="Feito, linha '+(i+1)+'"'+(r.ok?' checked':'')+'></td>'+
+    cel('h',celH(r,i),edit?'hora':'','h',r)+cel('a',r.a,edit?'atividade':'')+cel('w',r.w,edit?'responsáveis':'')+cel('so',r.so,edit?'sonoplastia':'')+
+    '<td class="ac"><div class="grp">'+
+      '<select aria-label="Cor da linha '+(i+1)+'">'+opts(r.c)+'</select>'+
+      '<label title="Linha de título (negrito, cor forte)"><input type="checkbox" class="tit"'+(r.s?' checked':'')+'>Título</label>'+
+      '<button type="button" class="mini" data-m="-1" aria-label="Subir linha '+(i+1)+'"'+(i?'':' disabled')+'>↑</button>'+
+      '<button type="button" class="mini" data-m="1" aria-label="Descer linha '+(i+1)+'"'+(i<rows.length-1?'':' disabled')+'>↓</button>'+
+      '<button type="button" class="mini" data-ins aria-label="Acrescentar linha abaixo da '+(i+1)+'">+</button>'+
+      '<button type="button" class="mini del" data-del aria-label="Apagar linha '+(i+1)+'">Apagar</button>'+
+    '</div></td></tr>').join('');
+  conta()}
+let tt;function aviso(m,undo){document.getElementById('tmsg').textContent=m;document.getElementById('tund').hidden=!undo;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,5000)}
+function desfaz(){if(!hist.length)return;rows=hist.pop();prog.rows=rows;bUndo.disabled=!hist.length;salva();draw();toast.hidden=true}
+function nova(pos,titulo){const ref=rows[Math.min(pos,rows.length)-1]||rows[0]||{c:'bco'};
+  snap();rows.splice(pos,0,{c:ref.c,s:!!titulo,h:titulo?'':'5 min',a:'',w:'',so:'',ok:false});salva();draw();
+  const td=tb.rows[pos]&&tb.rows[pos].querySelector('td[data-k=a]');if(td){td.focus();td.scrollIntoView({block:'center',behavior:'smooth'})}}
+
+tb.addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr)return;const r=rows[tr.dataset.i];
+  if(e.target.matches('.ck input')){r.ok=e.target.checked;if(r.ok){const d=new Date();r.t=d.getHours()*60+d.getMinutes()}else delete r.t;salva();draw();
+    const ck=tb.rows[tr.dataset.i]&&tb.rows[tr.dataset.i].querySelector('.ck input');if(ck)ck.focus();
+    if(r.ok&&P.k==+tr.dataset.i&&P.atraso)aviso(P.atraso>0?'Atrasado '+P.atraso+' min: os próximos horários foram ajustados':'Adiantado '+(-P.atraso)+' min: os próximos horários foram ajustados',false)}
+  else if(e.target.matches('select')){snap();r.c=e.target.value;salva();draw()}
+  else if(e.target.matches('.tit')){snap();r.s=e.target.checked;salva();draw()}});
+let antes=null;
+tb.addEventListener('focusin',e=>{if(e.target.matches('td.e[contenteditable]'))antes=clone(rows)});
+tb.addEventListener('focusout',e=>{const td=e.target;if(!td.matches||!td.matches('td.e[contenteditable]'))return;
+  const r=rows[td.closest('tr').dataset.i],k=td.dataset.k,v=limpa(td.innerHTML);
+  if(v!==r[k]){if(antes){hist.push(antes);bUndo.disabled=false}r[k]=v;salva()}
+  td.innerHTML=v;antes=null});
+tb.addEventListener('keydown',e=>{if(e.target.matches('td.e[contenteditable]')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.blur()}
+  else if(e.target.matches('td.th')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abreHora(+e.target.closest('tr').dataset.i)}});
+tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDefault();
+  const t=(e.clipboardData||window.clipboardData).getData('text');document.execCommand('insertText',false,t.replace(/\s+/g,' '))});
+tb.addEventListener('click',e=>{const th=e.target.closest('td.th');if(th){abreHora(+th.closest('tr').dataset.i);return}
+  const b=e.target.closest('button');if(!b)return;const i=+b.closest('tr').dataset.i;
+  if(b.dataset.m){const j=i+(+b.dataset.m);if(j<0||j>=rows.length)return;snap();[rows[i],rows[j]]=[rows[j],rows[i]];salva();draw();
+    const nb=tb.rows[j]&&tb.rows[j].querySelector('[data-m="'+b.dataset.m+'"]');if(nb&&!nb.disabled)nb.focus()}
+  else if(b.hasAttribute('data-ins'))nova(i+1,false)
+  else if(b.hasAttribute('data-del')){
+    const g=b.parentNode;
+    g.innerHTML='<span class="conf">Apagar esta linha?</span><button type="button" class="mini del" data-sim>Sim, apagar</button><button type="button" class="mini" data-nao>Não</button>';
+    g.querySelector('[data-sim]').focus()}
+  else if(b.hasAttribute('data-sim')){snap();const r=rows.splice(i,1)[0];salva();draw();
+    aviso('Linha apagada'+(r.a?': '+limpa(r.a).replace(/<[^>]+>/g,'').slice(0,40):''),true)}
+  else if(b.hasAttribute('data-nao'))draw()});
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>nova(rows.length,b.dataset.add==='1')));
+bEd.addEventListener('click',()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  edit=!edit;document.body.classList.toggle('ed',edit);bEd.setAttribute('aria-pressed',edit);bEd.textContent=edit?'✓ Concluir edição':'✎ Editar';draw()});
+bUndo.addEventListener('click',desfaz);
+document.getElementById('tund').addEventListener('click',desfaz);
+document.getElementById('limpar').addEventListener('click',()=>{if(!rows.some(r=>r.ok||r.nh!=null))return;snap();rows.forEach(r=>{r.ok=false;delete r.t;delete r.nh});salva();draw();aviso('Marcações e horários novos limpos',true)});
+bRest.addEventListener('click',()=>{snap();rows=clone(ORIG);prog.rows=rows;salva();draw();aviso('Voltou à planilha original',true)});
+
+/* ---------- programações ---------- */
+const selProg=document.getElementById('selProg'),nomeEv=document.getElementById('nomeEv'),bApaga=document.getElementById('apagaProg');
+function listaProg(){selProg.innerHTML=progs.list.map(p=>'<option value="'+esc(p.id)+'"'+(p===prog?' selected':'')+'>'+esc(p.nome)+'</option>').join('');
+  bApaga.hidden=progs.list.length<2;nomeEv.textContent=prog.nome;document.title=prog.nome+' – Liturgia'}
+function trocaProg(id){prog=progs.list.find(p=>p.id===id)||progs.list[0];progs.cur=prog.id;rows=prog.rows;hist=[];bUndo.disabled=true;grava();listaProg();draw()}
+selProg.addEventListener('change',()=>trocaProg(selProg.value));
+nomeEv.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nomeEv.blur()}});
+nomeEv.addEventListener('blur',()=>{const v=nomeEv.textContent.replace(/\s+/g,' ').trim();if(v&&v!==prog.nome){prog.nome=v;grava();listaProg()}else nomeEv.textContent=prog.nome});
+bApaga.addEventListener('click',()=>{
+  if(!bApaga.dataset.conf){bApaga.dataset.conf=1;bApaga.textContent='Confirmar: apagar "'+prog.nome+'"';bApaga.classList.add('pri');setTimeout(()=>{delete bApaga.dataset.conf;bApaga.textContent='🗑 Apagar esta';bApaga.classList.remove('pri')},5000);return}
+  delete bApaga.dataset.conf;bApaga.textContent='🗑 Apagar esta';bApaga.classList.remove('pri');
+  const nome=prog.nome;progs.list=progs.list.filter(p=>p!==prog);trocaProg(progs.list[0].id);aviso('Programação "'+nome+'" apagada',false)});
+
+/* ---------- novo horário (o antigo fica riscado) ---------- */
+let hIdx=-1;const mhIn=document.getElementById('mhIn');
+const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const agora=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function abreHora(i){hIdx=i;const r=rows[i],h=hora(r.h);
+  document.getElementById('mhInfo').innerHTML='<b>'+(sem(r.a)?esc(sem(r.a)):'Momento')+'</b> · previsto para <b>'+(h!=null?fmt(h):'—')+'</b>'+(r.nh!=null?' · novo: <b>'+fmt(r.nh)+'</b>':'');
+  mhIn.value=hhmm(r.nh!=null?r.nh:(h!=null?(P.atraso&&i>P.k?h+P.atraso:h):agora()));
+  document.getElementById('mhTirar').hidden=r.nh==null;abre('mdHora');setTimeout(()=>mhIn.focus(),30)}
+function poeHora(m){const r=rows[hIdx];if(!r)return;snap();if(m==null)delete r.nh;else r.nh=m;salva();draw();fecha();
+  if(m!=null)aviso('Novo horário: '+fmt(m)+(hora(r.h)!=null?' (antes '+fmt(hora(r.h))+')':''),true)}
+document.getElementById('mhSalvar').addEventListener('click',()=>{const v=mhIn.value;if(!/^\d{2}:\d{2}$/.test(v)){mhIn.focus();return}const[a,b]=v.split(':');poeHora(+a*60+(+b))});
+document.getElementById('mhAgora').addEventListener('click',()=>poeHora(agora()));
+document.getElementById('mhTirar').addEventListener('click',()=>poeHora(null));
+mhIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('mhSalvar').click()}});
+
+/* ---------- nova programação: montador ---------- */
+/* cada categoria tem os seus campos: [chave, rótulo, dica, padrão] — d = duração, it = lista de músicas */
+const CATS=[
+ {c:'rec',n:'Recepção',a:'Recepção',d:0,f:[['w','Quem vai fazer','Nomes da equipe de recepção']]},
+ {c:'louv',n:'Louvor',a:'Louvor',d:15,f:[['w','Quem vai cantar','Nomes do grupo de louvor'],['so','Comunicar o sonoplasta','O que o som precisa fazer','🚨 Início louvor'],['it']]},
+ {c:'ora',n:'Oração',a:'Momento de oração',f:[['a','Nome do momento',''],['w','Quem vai fazer','Quem vai orar'],['so','Fundo musical (sonoplasta)','Qual fundo','🚨 Fundo oração'],['d']],d:5},
+ {c:'msg',n:'Mensagem / pregador',a:'Mensagem',f:[['a','Tema da mensagem','Ex.: O Selamento'],['w','Pregador','Quem vai pregar'],['so','Fundo musical ou slide (sonoplasta)','Fundo, slide, microfone','🚨 Microfone e slide'],['d']],d:40},
+ {c:'mus',n:'Música especial',a:'Música especial',f:[['mu','Nome da música','Qual música'],['w','Quem vai cantar','Nome de quem canta'],['so','Comunicar o sonoplasta','O que o som precisa fazer','🚨 Música especial'],['d']],d:5},
+ {c:'sor',n:'Sorteio',a:'Sorteio',f:[['a','Nome do sorteio','Ex.: 4 brindes'],['w','Quem vai fazer','Quem vai sortear'],['so','Comunicar o sonoplasta','O que o som precisa fazer','🚨 Fundo sorteio'],['mu','Música','Qual música toca'],['d']],d:5},
+ {c:'peca',n:'Peça',a:'',f:[['a','Nome da peça','Ex.: Até o fim (ATO 01)'],['w','Quem vai fazer','Responsável pela peça'],['pa','Quem está participando','Nomes dos atores'],['so','Vai ter fundo? Qual?','Ex.: 🚨 Fundo triste',''],['pr','Preparação','O que precisa preparar antes'],['d']],d:15},
+ {c:'din',n:'Dinâmica',a:'Dinâmica',f:[['a','Nome da dinâmica',''],['w','Quem vai fazer','Quem conduz'],['mu','Música','Qual música toca'],['d']],d:10},
+ {c:'fim',n:'Encerramento',a:'Encerramento',f:[['w','Quem vai fazer','Quem encerra'],['mu','Nome da música','Música do encerramento'],['d']],d:10}];
+const CAT=c=>CATS.find(x=>x.c===c);
+const SIMPLES=['rec','louv','ora','msg','mus'];
+let blocos=[];
+const nvLista=document.getElementById('nvLista'),nvIni=document.getElementById('nvIni'),nvErr=document.getElementById('nvErr');
+document.getElementById('nvCats').innerHTML=CATS.map(c=>'<button type="button" class="'+c.c+' s" data-cat="'+c.c+'" aria-label="Acrescentar '+c.n+'">+ '+c.n+'</button>').join('');
+const novoBloco=c=>{const C=CAT(c),b={c,a:C.a,w:'',so:'',mu:'',pa:'',pr:'',d:C.d,it:[]};C.f.forEach(x=>{if(x[3])b[x[0]]=x[3]});if(c==='louv')b.it=[{n:'',m:5},{n:'',m:5}];return b};
+const tem=(b,k)=>CAT(b.c).f.some(x=>x[0]===k);
+const duracao=b=>b.c==='louv'?(b.it.length?b.it.reduce((s,x)=>s+Math.max(0,+x.m||0),0):b.d):tem(b,'d')?Math.max(0,+b.d||0):0;
+function ini(){const v=nvIni.value;return /^\d{2}:\d{2}$/.test(v)?+v.slice(0,2)*60+(+v.slice(3)):19*60}
+function horarios(){let m=ini();return blocos.map(b=>{const h=m;m+=duracao(b);return h})}
+function atualizaHoras(){const hs=horarios();nvLista.querySelectorAll('.bloco').forEach((el,j)=>{el.querySelector('.hr').textContent=fmt(hs[j]);const t=el.querySelector('.tot');if(t)t.textContent=duracao(blocos[j])+' min'})}
+function campo(b,i,x){const k=x[0],id='b'+k+i;
+  if(k==='d')return '<div class="du"><label for="'+id+'">Duração (min)</label><input id="'+id+'" data-f="d" type="number" min="0" max="300" inputmode="numeric" value="'+esc(b.d)+'"></div>';
+  if(k==='it')return '<div class="fw mus-l"><span class="lb">Músicas <small>(total <b class="tot">'+duracao(b)+' min</b>)</small></span>'+
+    b.it.map((s,j)=>'<div class="itm"><span class="nº">'+(j+1)+'</span><input data-it="'+j+'" data-k="n" value="'+esc(s.n)+'" placeholder="Nome da música" aria-label="Música '+(j+1)+'"><input data-it="'+j+'" data-k="m" type="number" min="0" max="60" inputmode="numeric" value="'+esc(s.m)+'" aria-label="Minutos da música '+(j+1)+'" class="min"><span class="un">min</span><button type="button" class="mini del" data-ix="'+j+'" aria-label="Tirar música '+(j+1)+'">×</button></div>').join('')+
+    '<button type="button" class="mini addm" data-ia>+ Música</button></div>';
+  return '<div class="fw"><label for="'+id+'">'+x[1]+'</label><input id="'+id+'" data-f="'+k+'" value="'+esc(b[k])+'" placeholder="'+esc(x[2]||'')+'"></div>'}
+function pintaBlocos(foco){const hs=horarios();
+  nvLista.innerHTML=blocos.length?blocos.map((b,i)=>{const C=CAT(b.c);return '<div class="bloco '+b.c+' s" data-b="'+i+'">'+
+    '<div class="cab"><span class="hr" aria-label="Horário">'+fmt(hs[i])+'</span><b class="cn">'+C.n+'</b>'+
+    '<span class="bt"><button type="button" class="mini" data-bm="-1" aria-label="Subir '+C.n+'"'+(i?'':' disabled')+'>↑</button><button type="button" class="mini" data-bm="1" aria-label="Descer '+C.n+'"'+(i<blocos.length-1?'':' disabled')+'>↓</button><button type="button" class="mini del" data-bx aria-label="Tirar '+C.n+'">×</button></span></div>'+
+    '<div class="cps">'+C.f.map(x=>campo(b,i,x)).join('')+'</div></div>'}).join(''):'<div class="vazio">Nenhum momento ainda. Toque em um dos botões <b>+</b> acima.</div>';
+  if(foco!=null){const el=nvLista.querySelector('[data-b="'+foco+'"] input');if(el){el.focus();el.scrollIntoView({block:'nearest'})}}}
+function abreNovo(){blocos=SIMPLES.map(novoBloco);document.getElementById('nvNome').value='';nvIni.value='19:00';nvErr.textContent='';pintaBlocos();abre('mdNovo')}
+document.getElementById('nvCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;blocos.push(novoBloco(b.dataset.cat));pintaBlocos(blocos.length-1)});
+nvLista.addEventListener('input',e=>{const t=e.target,bl=t.closest('[data-b]');if(!bl)return;const b=blocos[+bl.dataset.b];
+  if(t.dataset.it!=null){b.it[+t.dataset.it][t.dataset.k]=t.value;if(t.dataset.k==='m')atualizaHoras();return}
+  const f=t.dataset.f;if(!f)return;b[f]=t.value;if(f==='d')atualizaHoras()});
+nvIni.addEventListener('input',atualizaHoras);
+nvLista.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const i=+bt.closest('[data-b]').dataset.b,b=blocos[i];
+  if(bt.hasAttribute('data-ia')){b.it.push({n:'',m:5});pintaBlocos();const ins=nvLista.querySelectorAll('[data-b="'+i+'"] input[data-k=n]');ins[ins.length-1].focus()}
+  else if(bt.dataset.ix!=null){b.it.splice(+bt.dataset.ix,1);pintaBlocos();const a=nvLista.querySelector('[data-b="'+i+'"] [data-ia]');if(a)a.focus()}
+  else if(bt.hasAttribute('data-bx')){blocos.splice(i,1);pintaBlocos()}
+  else if(bt.dataset.bm){const j=i+(+bt.dataset.bm);if(j<0||j>=blocos.length)return;[blocos[i],blocos[j]]=[blocos[j],blocos[i]];pintaBlocos();
+    const nb=nvLista.querySelector('[data-b="'+j+'"] [data-bm="'+bt.dataset.bm+'"]');if(nb&&!nb.disabled)nb.focus()}});
+const T=s=>esc(String(s||'').trim());
+const somMu=(so,mu)=>{so=String(so||'').trim();mu=String(mu||'').trim();return esc(so)+(mu?(so?' · ':'')+'♪ '+esc(mu):'')};
+function linhas(b,h){const C=CAT(b.c),r=[],ti={c:b.c,s:true,h:fmt(h),a:T(b.a)||C.a,w:'',so:'',ok:false},fi=(o)=>Object.assign({c:b.c,s:false,h:'',a:'',w:'',so:'',ok:false},o);
+  const min=duracao(b)?duracao(b)+' min':'';
+  switch(b.c){
+   case 'louv':ti.w=T(b.w);ti.so=T(b.so);r.push(ti);b.it.forEach((s,j)=>{if(String(s.n).trim())r.push(fi({h:(+s.m||0)+' min',a:(j+1)+' '+T(s.n)}))});
+     if(r.length===1&&b.it.length){/* sem nomes: mantém a duração */r.push(fi({h:duracao(b)+' min',a:'Músicas a definir'}))}break;
+   case 'msg':ti.a='Mensagem';r.push(ti);if(String(b.a).trim()&&String(b.a).trim()!=='Mensagem')r.push(fi({h:min,a:T(b.a),w:T(b.w),so:T(b.so)}));else{ti.w=T(b.w);ti.so=T(b.so)}break;
+   case 'mus':r.push(ti);if(String(b.mu).trim())r.push(fi({h:min,a:T(b.mu),w:T(b.w),so:T(b.so)}));else{ti.w=T(b.w);ti.so=T(b.so)}break;
+   case 'peca':ti.a='Peça';r.push(ti);r.push(fi({h:min,a:T(b.a)||'Nome da peça a definir',w:T(b.w),so:T(b.so)}));
+     if(String(b.pa).trim())r.push(fi({a:'Participantes',w:T(b.pa)}));if(String(b.pr).trim())r.push(fi({a:'<b>Preparação:</b> '+T(b.pr)}));break;
+   default:ti.w=T(b.w);ti.so=somMu(b.so,b.mu);r.push(ti)}
+  return r}
+document.getElementById('nvCriar').addEventListener('click',()=>{
+  if(!blocos.length){nvErr.textContent='Acrescente pelo menos um momento.';return}
+  const nome=(document.getElementById('nvNome').value.replace(/\s+/g,' ').trim()||'NOVA PROGRAMAÇÃO').toUpperCase(),hs=horarios();
+  const p={id:'p'+Date.now().toString(36),nome,rows:blocos.flatMap((b,i)=>linhas(b,hs[i]))};
+  progs.list.push(p);trocaProg(p.id);fecha();aviso('Programação "'+nome+'" criada',false)});
+document.getElementById('novaProg').addEventListener('click',abreNovo);
+listaProg();draw();
+
+
+/* ---------- ajuda: estrutura simples ---------- */
+const MODELO=[
+ {c:'rec',s:true,h:'19h00',a:'Recepção',w:'Equipe de recepção',so:'Música ambiente'},
+ {c:'louv',s:true,h:'19h10',a:'Louvor',w:'',so:''},
+ {c:'louv',s:false,h:'5 min',a:'1 Nome da música',w:'Ministério de louvor',so:'🚨 Início louvor'},
+ {c:'louv',s:false,h:'5 min',a:'2 Nome da música',w:'',so:''},
+ {c:'ora',s:true,h:'19h20',a:'Oração',w:'',so:''},
+ {c:'ora',s:false,h:'5 min',a:'Motivo da oração',w:'Quem vai orar',so:'🚨 Fundo oração'},
+ {c:'msg',s:true,h:'19h25',a:'Mensagem',w:'',so:''},
+ {c:'msg',s:false,h:'40 min',a:'Tema da pregação',w:'Pregador',so:'🚨 Microfone'},
+ {c:'mus',s:true,h:'20h05',a:'Música especial',w:'',so:''},
+ {c:'mus',s:false,h:'5 min',a:'Nome da música',w:'Quem vai cantar',so:'🚨 Música especial'}
+];
+document.getElementById('exTb').innerHTML=MODELO.map(r=>'<tr class="'+r.c+(r.s?' s':'')+'"><td class="h">'+esc(r.h)+'</td><td>'+esc(r.a)+'</td><td>'+esc(r.w)+'</td><td>'+esc(r.so)+'</td></tr>').join('');
+
+let ultimoFoco=null;
+function abre(id){ultimoFoco=document.activeElement;const m=document.getElementById(id);m.hidden=false;m.querySelector('.mx').focus()}
+function fecha(){document.querySelectorAll('.md').forEach(m=>m.hidden=true);if(ultimoFoco&&ultimoFoco.focus)ultimoFoco.focus()}
+document.querySelectorAll('.md').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))fecha()})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.md:not([hidden])'))fecha()});
+document.getElementById('ajuda').addEventListener('click',()=>abre('mdAjuda'));
+document.getElementById('usarModelo').addEventListener('click',()=>{fecha();abreNovo()});
+
+/* ---------- imprimir ---------- */
+const pErr=document.getElementById('pErr');
+document.getElementById('imprimir').addEventListener('click',()=>{pErr.textContent='';abre('mdPrint')});
+document.getElementById('pAgora').addEventListener('click',()=>{fecha();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  try{window.print()}catch(e){}});
+function arquivo(){
+  const css=document.querySelector('style').textContent;
+  const tr=rows.map(r=>'<tr class="'+r.c+(r.s?' s':'')+'"><td class="h">'+r.h+'</td><td>'+r.a+'</td><td>'+r.w+'</td><td>'+r.so+'</td></tr>').join('');
+  const R0=document.documentElement;return '<!DOCTYPE html><html lang="pt-BR" data-int="'+esc(R0.dataset.int||'normal')+'" style="'+esc(R0.getAttribute('style')||'')+'"><head><link rel="stylesheet" href="'+esc(document.querySelector('link[rel=stylesheet]').href)+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(prog.nome)+' – Programação</title>'+
+    '<style>'+css+' .wrap{padding:12px} table{min-width:0} @media print{.wrap{padding:0}}</style></head><body><div class="wrap"><div class="scroll"><table>'+
+    '<colgroup><col style="width:82px"><col><col style="width:30%"><col style="width:22%"></colgroup>'+
+    '<thead><tr class="tt"><th colspan="4">'+esc(prog.nome)+' | PROGRAMAÇÃO OFICIAL</th></tr><tr class="hd"><th style="background:#3c3a9e">Horário</th><th>Liturgia / Atividade</th><th>Integrantes / Responsáveis</th><th>Sonoplastia</th></tr></thead>'+
+    '<tbody>'+tr+'</tbody></table></div></div><script>addEventListener("load",function(){setTimeout(function(){print()},400)})<\/script></body></html>'}
+let dl=null;
+document.getElementById('pBaixar').addEventListener('click',async e=>{const b=e.currentTarget;pErr.textContent='';
+  if(!dl&&window.claude&&claude.use){try{dl=await claude.use('downloads')}catch(x){dl=null}}
+  if(!dl){pErr.textContent='Aqui não dá para baixar arquivos. Use “Imprimir agora” ou abra a página no navegador do computador.';return}
+  b.disabled=true;
+  try{await dl.save({filename:(sem(prog.nome).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'programacao')+'-programacao.html',data:arquivo()});fecha();aviso('Arquivo salvo. Abra ele para imprimir.',false)}
+  catch(x){const c=x&&x.code;
+    pErr.textContent=c==='declined'?'Download cancelado.':c==='rate_limited'?'Espere um instante e tente de novo.':c==='host_unavailable'?'Este app não salva arquivos. Abra a página no navegador para baixar.':'Não foi possível baixar agora. Use “Imprimir agora”.'}
+  finally{b.disabled=false}});
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+/* ---------- cor e fonte ---------- */
+const TONS=[['plan','Planilha','#1c1c4f','#3c3a9e'],['iasd','IASD (marrom e dourado)','#3b2312','#8a5a1f'],['azul','Azul','#0b3a66','#1d64a8'],['vinho','Vinho','#4a1029','#8c2450'],['verde','Verde','#0f3b2e','#1f6b52'],['preto','Preto','#151515','#3d3d3d']];
+const INTS=[['suave','Suave'],['normal','Normal'],['forte','Forte']];
+const FONTES=['Roboto','Inter','Montserrat','Poppins','Nunito','Lora'];
+const TAMS=[['13px','Pequena'],['14px','Normal'],['16px','Grande'],['18px','Bem grande']];
+const AKEY='vigilia-aparencia',APAD={tom:'plan',int:'normal',fonte:'Roboto',tam:'14px'};
+let ap=Object.assign({},APAD);try{Object.assign(ap,JSON.parse(localStorage.getItem(AKEY))||{})}catch(e){}
+function aplica(){const R=document.documentElement,T=TONS.find(x=>x[0]===ap.tom)||TONS[0];
+  R.style.setProperty('--t1',T[2]);R.style.setProperty('--t2',T[3]);
+  R.style.setProperty('--font','"'+ap.fonte+'"');R.style.setProperty('--fs',ap.tam);R.dataset.int=ap.int;
+  try{localStorage.setItem(AKEY,JSON.stringify(ap))}catch(e){}
+  document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',ap[b.dataset.k]===b.dataset.v))}
+function sw(id,k,list,fn){document.getElementById(id).innerHTML=list.map(fn).join('');
+  document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ap[k]=b.dataset.v;aplica()})}
+sw('swTom','tom',TONS,x=>'<button type="button" data-k="tom" data-v="'+x[0]+'"><i><b style="background:'+x[2]+'"></b><b style="background:'+x[3]+'"></b></i>'+x[1]+'</button>');
+sw('swInt','int',INTS,x=>'<button type="button" data-k="int" data-v="'+x[0]+'" style="padding-left:12px">'+x[1]+'</button>');
+sw('swFonte','fonte',FONTES,x=>'<button type="button" data-k="fonte" data-v="'+x+'" style="padding-left:12px;font-family:\''+x+'\'">'+x+'</button>');
+sw('swTam','tam',TAMS,x=>'<button type="button" data-k="tam" data-v="'+x[0]+'" style="padding-left:12px;font-size:'+x[0]+'">'+x[1]+'</button>');
+document.getElementById('aparencia').addEventListener('click',()=>abre('mdAp'));
+document.getElementById('apPadrao').addEventListener('click',()=>{ap=Object.assign({},APAD);aplica()});
+aplica();
+}
+</script>
+</body>
+</html>
