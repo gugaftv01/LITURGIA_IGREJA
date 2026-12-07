@@ -64,6 +64,9 @@ body.arrastando #main{touch-action:none}
 #main tr.movido td{animation:pisca 1.2s}
 @keyframes pisca{0%,40%{background:#fff3b0}}
 @media (prefers-reduced-motion:reduce){#main tr.movido td{animation:none}}
+.cloud{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#eef0f3;color:#555;white-space:nowrap}
+.cloud.ok{background:#e6f4ea;color:#137333}.cloud.off{background:#fdecea;color:#b3261e;white-space:normal}
+@media print{.cloud{display:none!important}}
 td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
@@ -236,7 +239,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <button class="btn" id="apagaProg" type="button">🗑 Apagar esta</button>
   </div>
   <div class="bar">
-    <span class="info" id="cont" aria-live="polite"></span>
+    <span class="info" id="cont" aria-live="polite"></span><span class="cloud" id="cloudSt" role="status">☁ Conectando ao banco…</span>
     <button class="btn" id="desfazer" type="button" disabled>↶ Desfazer</button>
     <button class="btn" id="limpar" type="button">Desmarcar tudo</button>
     <button class="btn" id="restaurar" type="button" hidden>Voltar à planilha original</button>
@@ -434,7 +437,7 @@ function limpa(html){const t=document.createElement('template');t.innerHTML=html
     if(tag==='DIV'||tag==='P')return ' '+inner;
     return inner}).join('');
   return walk(t.content).replace(/\s+/g,' ').trim()}
-function grava(){try{localStorage.setItem(PKEY,JSON.stringify(progs))}catch(e){}}
+let grava=function(){try{localStorage.setItem(PKEY,JSON.stringify(progs))}catch(e){}};
 function salva(){prog.rows=rows;grava();conta()}
 function snap(){hist.push(clone(rows));if(hist.length>50)hist.shift();bUndo.disabled=false}
 /* ---------- horário inteligente ---------- */
@@ -628,6 +631,66 @@ document.getElementById('nvCont').addEventListener('click',()=>{
   progs.list.push(p);trocaProg(p.id);fecha();aviso('Programação "'+nome+'" criada: toque nos quadrados para preencher',false)});
 document.getElementById('novaProg').addEventListener('click',abreNovo);
 listaProg();draw();
+
+/* ---------- banco de dados (Firebase Firestore, projeto dinamica-igreja, documento liturgia/programas) ----------
+   Todos que abrem o link veem e editam as mesmas programações. Sem conexão, tudo continua salvo no aparelho.
+   Antes de enviar, junta com o que está no banco: cada programação fica com a versão de quem mexeu nela. */
+const FB_KEY='AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs';
+const FB_URL='https://firestore.googleapis.com/v1/projects/dinamica-igreja/databases/(default)/documents/liturgia/programas?key='+FB_KEY;
+const cloudSt=document.getElementById('cloudSt');
+let cloudOk=null,enviando=false,deNovo=false,versao=0,ouvindo=false,esperaT=0,base=null;/* base: id -> texto da programação na última sincronização */
+function setCloud(ok){if(ok===cloudOk)return;cloudOk=ok;cloudSt.className='cloud '+(ok?'ok':'off');
+  cloudSt.textContent=ok?'☁ Online: todos veem a mesma programação':'⚠ Sem conexão com o banco: salvo só neste aparelho'}
+const txt=p=>JSON.stringify(p),mapa=l=>new Map(l.map(p=>[p.id,txt(p)]));
+const mudouAqui=()=>{const m=mapa(progs.list);if(!base)return true;if(m.size!==base.size)return true;for(const [k,v] of m)if(base.get(k)!==v)return true;return false};
+function junta(remota){/* remota: lista do banco */
+  if(!base){const ids=new Set(remota.map(p=>p.id));return remota.concat(progs.list.filter(p=>!ids.has(p.id)))}
+  const loc=mapa(progs.list),out=[];
+  remota.forEach(p=>{const id=p.id,b=base.get(id),l=loc.get(id);
+    if(l===undefined){if(b===undefined||b!==txt(p))out.push(p)}/* apagada aqui: some, a não ser que outro tenha mexido */
+    else out.push(l!==b?JSON.parse(l):p)});
+  progs.list.forEach(p=>{if(!remota.some(r=>r.id===p.id)){const b=base.get(p.id);if(b===undefined||b!==txt(p))out.push(p)}});/* nova aqui (ou apagada lá mas mexida aqui) */
+  return out}
+function usa(lst){/* troca a lista local pela juntada, sem mexer no que está aberto se não mudou */
+  if(txt(lst)===txt(progs.list))return;
+  const antes=prog&&txt(prog);progs.list=lst;prog=progs.list.find(p=>p.id===progs.cur)||progs.list[0];progs.cur=prog.id;
+  if(txt(prog)!==antes){rows=prog.rows;hist=[];bUndo.disabled=true}else rows=prog.rows;
+  gravaLocal();listaProg();draw()}
+async function le(){const r=await fetch(FB_URL,{cache:'no-store'});if(r.status===404)return {lst:null,ts:0};if(!r.ok)throw 0;
+  const f=(await r.json()).fields||{};let lst=null;try{lst=JSON.parse(f.dados&&f.dados.stringValue)}catch(e){}
+  return {lst:Array.isArray(lst)?lst:null,ts:+(f.atualizado&&f.atualizado.integerValue)||0}}
+async function enviar(){if(enviando){deNovo=true;return}enviando=true;
+  try{const {lst}=await le();const final=lst?junta(lst):progs.list;const ts=Date.now();
+    const r=await fetch(FB_URL,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{dados:{stringValue:txt(final)},atualizado:{integerValue:String(ts)}}})});
+    if(!r.ok)throw 0;setCloud(true);versao=ts;base=mapa(final);if(!ocupado())usa(final)}
+  catch(e){setCloud(false)}
+  finally{enviando=false;if(deNovo){deNovo=false;enviar()}}}
+const gravaLocal=grava;
+grava=function(){gravaLocal();clearTimeout(esperaT);esperaT=setTimeout(()=>{esperaT=0;enviar()},400)};
+function ocupado(){const a=document.activeElement;return (a&&a.isContentEditable)||document.body.classList.contains('arrastando')||[...document.querySelectorAll('.md')].some(m=>!m.hidden)}
+function recebe(lst,ts){if(!lst||ts<=versao||enviando||esperaT||ocupado())return;
+  if(mudouAqui()){enviar();return}/* tem mudança daqui ainda não enviada: junta e envia */
+  versao=ts;base=mapa(lst);usa(lst)}
+async function puxa(){if(enviando||document.hidden)return;
+  try{const {lst,ts}=await le();setCloud(true);
+    if(!lst){if(!base)enviar();return}
+    if(!base){/* primeira vez: junta as programações que só existem neste aparelho */
+      const j=junta(lst);versao=ts;base=mapa(lst);if(txt(j)!==txt(lst)){usa(j);enviar()}else usa(lst);return}
+    recebe(lst,ts)}catch(e){setCloud(false)}}
+/* escuta ao vivo pelo SDK do Firebase; se não carregar, fica só a consulta a cada 3 s */
+async function escuta(){
+  try{const V='10.12.2',b='https://www.gstatic.com/firebasejs/'+V+'/';
+    const {initializeApp}=await import(b+'firebase-app.js');
+    const {initializeFirestore,doc,onSnapshot}=await import(b+'firebase-firestore.js');
+    const app=initializeApp({apiKey:FB_KEY,authDomain:'dinamica-igreja.firebaseapp.com',projectId:'dinamica-igreja',appId:'1:699032908282:web:e7f3d97d929fd1a9813443'},'liturgia');
+    const db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
+    onSnapshot(doc(db,'liturgia','programas'),s=>{ouvindo=true;const d=s.data();if(!d||!base)return;let l=null;try{l=JSON.parse(d.dados)}catch(e){}if(Array.isArray(l))recebe(l,+d.atualizado||0)},()=>{ouvindo=false})
+  }catch(e){ouvindo=false}}
+puxa().then(escuta);
+setInterval(()=>{if(!ouvindo||Date.now()-(puxa.t||0)>20000){puxa.t=Date.now();puxa()}},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxa()});
+/* se alguém mexeu enquanto você digitava, aplica ao terminar */
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!ocupado()&&!esperaT)puxa()},600));
 
 
 /* ---------- ajuda: estrutura simples ---------- */

@@ -15,6 +15,21 @@ Site: https://gugaftv01.github.io/LITURGIA_IGREJA/
 - **✎ Editar** para cores, acrescentar, mover ou apagar linhas.
 - Imprimir (A4 deitada), Ajuda, Cor e fonte. Funciona no computador e no celular.
 
-## Observação
+## Banco de dados
 
-As alterações ficam salvas no navegador de quem usa (não são compartilhadas entre aparelhos).
+As programações ficam no Firebase Firestore (projeto `dinamica-igreja`, o mesmo do DINAMICA_IGREJA), no documento `liturgia/programas`, com os campos `dados` (texto JSON com a lista de programações) e `atualizado` (número). Todos que abrem o link veem e editam as mesmas programações, ao vivo.
+
+Sem conexão, tudo continua salvo no aparelho e é enviado quando a conexão volta. Antes de enviar, a página junta com o que está no banco: cada programação fica com a versão de quem mexeu nela.
+
+Regras do Firestore para esta parte (dentro de `match /databases/{database}/documents { ... }`):
+
+```
+match /liturgia/{doc} {
+  allow read: if true;
+  allow write: if doc == 'programas'
+    && request.resource.data.keys().hasOnly(['dados', 'atualizado'])
+    && request.resource.data.dados is string
+    && request.resource.data.dados.size() < 900000
+    && request.resource.data.atualizado is int;
+}
+```
