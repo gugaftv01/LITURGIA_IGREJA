@@ -632,11 +632,11 @@ document.getElementById('nvCont').addEventListener('click',()=>{
 document.getElementById('novaProg').addEventListener('click',abreNovo);
 listaProg();draw();
 
-/* ---------- banco de dados (Firebase Firestore, projeto dinamica-igreja, documento liturgia/programas) ----------
+/* ---------- banco de dados (Firebase Firestore, projeto liturgia-igreja, documento liturgia/programas) ----------
    Todos que abrem o link veem e editam as mesmas programações. Sem conexão, tudo continua salvo no aparelho.
    Antes de enviar, junta com o que está no banco: cada programação fica com a versão de quem mexeu nela. */
-const FB_KEY='AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs';
-const FB_URL='https://firestore.googleapis.com/v1/projects/dinamica-igreja/databases/(default)/documents/liturgia/programas?key='+FB_KEY;
+const FB_KEY='AIzaSyABcUdoKQhL3qRP8Tohu3_RPQi9k0xG5r4',FB_PROJ='liturgia-igreja';
+const FB_URL='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/liturgia/programas?key='+FB_KEY;
 const cloudSt=document.getElementById('cloudSt');
 let cloudOk=null,enviando=false,deNovo=false,versao=0,ouvindo=false,esperaT=0,base=null;/* base: id -> texto da programação na última sincronização */
 function setCloud(ok){if(ok===cloudOk)return;cloudOk=ok;cloudSt.className='cloud '+(ok?'ok':'off');
@@ -682,7 +682,7 @@ async function escuta(){
   try{const V='10.12.2',b='https://www.gstatic.com/firebasejs/'+V+'/';
     const {initializeApp}=await import(b+'firebase-app.js');
     const {initializeFirestore,doc,onSnapshot}=await import(b+'firebase-firestore.js');
-    const app=initializeApp({apiKey:FB_KEY,authDomain:'dinamica-igreja.firebaseapp.com',projectId:'dinamica-igreja',appId:'1:699032908282:web:e7f3d97d929fd1a9813443'},'liturgia');
+    const app=initializeApp({apiKey:FB_KEY,authDomain:'liturgia-igreja.firebaseapp.com',projectId:FB_PROJ,appId:'1:955193702966:web:633e599a828ea8dc03b697'},'liturgia');
     const db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
     onSnapshot(doc(db,'liturgia','programas'),s=>{ouvindo=true;const d=s.data();if(!d||!base)return;let l=null;try{l=JSON.parse(d.dados)}catch(e){}if(Array.isArray(l))recebe(l,+d.atualizado||0)},()=>{ouvindo=false})
   }catch(e){ouvindo=false}}
