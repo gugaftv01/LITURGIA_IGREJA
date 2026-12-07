@@ -61,6 +61,18 @@ body.arrastando #main{touch-action:none}
 #main tr.arr td{opacity:.45}
 #main tr.alvo td{box-shadow:inset 0 4px 0 var(--t2)}
 #main tr.alvo-fim td{box-shadow:inset 0 -4px 0 var(--t2)}
+#main tr.selm td{background:#fff6c9!important;box-shadow:inset 0 0 0 9999px rgba(255,214,0,.12)}
+#main tr.selm.s td{outline:3px solid #f2b800;outline-offset:-3px}
+#barMov{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;background:#1c1c4f;color:#fff;border-radius:16px;padding:10px 10px 8px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:560px;margin:0 auto}
+#barMov[hidden]{display:none}
+#bmNome{font-weight:700;font-size:14px;text-align:center;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bmBts{display:flex;gap:6px}
+.bmBts button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:22px;line-height:1;padding:8px 2px;border-radius:12px;border:0;background:#fff;color:#1c1c4f;cursor:pointer;min-height:56px}
+.bmBts button small{font-size:11px;font-weight:700}
+.bmBts button:disabled{opacity:.35;cursor:default}
+.bmBts button.ok{background:#2e9d4c;color:#fff}
+body.selecionando #main{padding-bottom:120px}
+@media print{#barMov{display:none!important}}
 #main tr.movido td{animation:pisca 1.2s}
 @keyframes pisca{0%,40%{background:#fff3b0}}
 @media (prefers-reduced-motion:reduce){#main tr.movido td{animation:none}}
@@ -287,7 +299,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     </table>
   </div>
   <div class="addrow"><button class="btn" type="button" data-add="1">+ Acrescentar título de momento</button><button class="btn" type="button" data-add="0">+ Acrescentar linha</button></div>
-  <p class="note" id="nota">Marque o quadrado quando cada momento <b>começar</b>: a página anota a hora e, se estiver atrasado ou adiantado, ajusta sozinha os próximos horários (o horário previsto fica riscado embaixo). Toque em qualquer quadrado para mudar o texto ali mesmo. Toque no <b>horário</b> para colocar um novo (o antigo fica riscado). <b>Segure o título</b> de um momento e arraste para mudar ele de lugar (os horários se refazem sozinhos). No celular, <b>arraste uma linha para o lado</b> para excluir. Use <b>Editar</b> para cores, apagar ou acrescentar linhas.</p>
+  <p class="note" id="nota">Marque o quadrado quando cada momento <b>começar</b>: a página anota a hora e, se estiver atrasado ou adiantado, ajusta sozinha os próximos horários (o horário previsto fica riscado embaixo). Toque em qualquer quadrado para mudar o texto ali mesmo. Toque no <b>horário</b> para colocar um novo (o antigo fica riscado). <b>Segure o título</b> de um momento: aparece “Você deseja selecionar?” e depois as setas para levar ele para onde quiser (os horários se refazem sozinhos). No celular, <b>arraste uma linha para o lado</b> para excluir. Use <b>Editar</b> para cores, apagar ou acrescentar linhas.</p>
 </div>
 <div class="md" id="mdPrint" hidden role="dialog" aria-modal="true" aria-labelledby="mpT"><div class="mbox">
   <button class="mx" type="button" data-close aria-label="Fechar">×</button>
@@ -315,7 +327,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <li>Para começar do zero, toque em <b>+ Nova programação</b>: escolha os momentos com o <b>+</b> e coloque os responsáveis.</li>
     <li>Toque em qualquer quadrado e escreva ali mesmo. <b>Enter</b> confirma. Toque no nome do evento, na barra de cima, para trocar.</li>
     <li>Toque no <b>horário</b> para colocar um horário novo: o antigo fica riscado.</li>
-    <li>Para mudar um momento de lugar, <b>segure o título</b> dele e arraste para cima ou para baixo.</li><li>Para excluir, <b>arraste a linha para o lado</b> (no celular). Aparece a pergunta “Tem certeza que deseja excluir?”.</li><li>Para cores e linhas, toque em <b>✎ Editar</b>.</li>
+    <li>Para mudar um momento de lugar, <b>segure o título</b> dele, toque em <b>Sim, selecionar</b> e use as setas ⬆️ ⬇️ (ou ⏫ Começo / ⏬ Fim). Toque em <b>✓ Pronto</b> no final.</li><li>Para excluir, <b>arraste a linha para o lado</b> (no celular). Aparece a pergunta “Tem certeza que deseja excluir?”.</li><li>Para cores e linhas, toque em <b>✎ Editar</b>.</li>
     <li>Para um momento novo, use <b>+ Acrescentar título de momento</b> e escolha a cor (Recepção, Louvor, Oração, Mensagem/pregador, Música especial…).</li>
     <li>Use <b>+</b> na linha para colocar uma linha logo abaixo, <b>↑ ↓</b> para mudar de lugar e <b>Apagar</b> para tirar.</li>
     <li>No dia, marque o quadrado quando cada momento <b>começar</b>. Os próximos horários se ajustam ao atraso ou adiantamento (vermelho = atrasado, verde = adiantado).</li>
@@ -362,9 +374,26 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
   <select id="adOnde" class="inp"></select>
   <p class="fl" style="margin-top:14px">Toque no momento que quer acrescentar:</p>
   <div class="cats" id="adCats"></div>
-  <p class="msmall">Ele entra com o horário certo e os quadrados prontos para preencher. Os momentos seguintes passam para frente pelo tempo dele. Para mudar de lugar depois, segure o título e arraste.</p>
+  <p class="msmall">Ele entra com o horário certo e os quadrados prontos para preencher. Os momentos seguintes passam para frente pelo tempo dele. Para mudar de lugar depois, segure o título e use as setas.</p>
 </div></div>
 
+<div class="md" id="mdSel" hidden role="dialog" aria-modal="true" aria-labelledby="slT"><div class="mbox">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="slT">Você deseja selecionar este momento?</h2>
+  <p id="slTxt" style="margin:6px 0 4px;font-weight:700"></p>
+  <p class="msmall">Depois aparecem as setas para você levar o momento para onde quiser. Os horários se refazem sozinhos.</p>
+  <div class="mact"><button class="btn pri" type="button" id="slSim">Sim, selecionar</button><button class="btn" type="button" data-close>Cancelar</button></div>
+</div></div>
+<div id="barMov" hidden role="toolbar" aria-label="Mover momento selecionado">
+  <div id="bmNome"></div>
+  <div class="bmBts">
+    <button type="button" id="bmTopo" aria-label="Levar para o começo">⏫<small>Começo</small></button>
+    <button type="button" id="bmSobe" aria-label="Subir um">⬆️<small>Subir</small></button>
+    <button type="button" id="bmDesce" aria-label="Descer um">⬇️<small>Descer</small></button>
+    <button type="button" id="bmFim" aria-label="Levar para o fim">⏬<small>Fim</small></button>
+    <button type="button" id="bmOk" class="ok">✓<small>Pronto</small></button>
+  </div>
+</div>
 <div class="md" id="mdExc" hidden role="dialog" aria-modal="true" aria-labelledby="mxT"><div class="mbox">
   <button class="mx" type="button" data-close aria-label="Fechar">×</button>
   <h2 id="mxT">Tem certeza que deseja excluir?</h2>
@@ -544,7 +573,7 @@ function draw(){P=plano();
       '<button type="button" class="mini" data-ins aria-label="Acrescentar linha abaixo da '+(i+1)+'">+</button>'+
       '<button type="button" class="mini del" data-del aria-label="Apagar linha '+(i+1)+'">Apagar</button>'+
     '</div></td></tr>'+(fimLouvor(i)?'<tr class="addm louv"><td></td><td colspan="5"><button type="button" class="mini maism" data-musica="'+i+'">+ Música</button></td></tr>':'')).join('');
-  conta()}
+  conta();if(window.redesenhaSel)redesenhaSel()}
 /* última linha de um momento cujo título é Louvor */
 function tituloDe(i){for(let j=i;j>=0;j--)if(rows[j].s)return j;return -1}
 function fimLouvor(i){if(edit)return false;const t=tituloDe(i);if(t<0||rows[t].c!=='louv')return false;return i+1>=rows.length||rows[i+1].s}
@@ -578,7 +607,7 @@ tb.addEventListener('keydown',e=>{if(e.target.matches('td.e[contenteditable]')&&
 tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDefault();
   const t=(e.clipboardData||window.clipboardData).getData('text');document.execCommand('insertText',false,t.replace(/\s+/g,' '))});
 /* ---------- segurar o título e arrastar o momento inteiro ---------- */
-{let pr=null,dg=null,semClique=false;
+{let pr=null,dg=null,semClique=false,lp=false;
  const blocoDe=i=>{let f=i+1;while(f<rows.length&&!rows[f].s)f++;return f};/* [i, f) */
  function recalcula(antigos){/* refaz os horários dos títulos mantendo o tamanho de cada momento */
    const tit=rows.map((r,i)=>r.s?i:-1).filter(i=>i>-1);if(!tit.length)return;
@@ -597,11 +626,10 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
    if(a===-1){const l=linha(rows.length-1);if(l)l.classList.add('alvo-fim')}else linha(a).classList.add('alvo')}
  tb.addEventListener('pointerdown',e=>{if(e.button)return;const tr=e.target.closest('tr.s');if(!tr||e.target.closest('.ck,.ac'))return;
    const i=+tr.dataset.i;pr={i,x:e.clientX,y:e.clientY,id:e.pointerId,t:setTimeout(()=>{
-     if(!pr)return;dg={i,f:blocoDe(i),a:i};pr=null;semClique=true;
+     if(!pr)return;pr=null;semClique=true;lp=true;
      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const s=window.getSelection&&window.getSelection();if(s)s.removeAllRanges();
-     document.body.classList.add('arrastando');for(let j=dg.i;j<dg.f;j++)linha(j).classList.add('arr');
      if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
-     aviso('Arraste para cima ou para baixo e solte onde quer o momento',false);marca(e.clientY)},450)}});
+     perguntaSel(i)},450)}});
  document.addEventListener('pointermove',e=>{
    if(pr&&Math.hypot(e.clientX-pr.x,e.clientY-pr.y)>8){clearTimeout(pr.t);pr=null}
    if(!dg)return;e.preventDefault();pr=null;marca(e.clientY);
@@ -612,11 +640,40 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
    const antigos=medir();snap();const bloco=rows.splice(i,f-i);let pos=a===-1?rows.length:(a>i?a-(f-i):a);rows.splice(pos,0,...bloco);
    recalcula(antigos);salva();draw();aviso('Momento "'+sem(bloco[0].a)+'" mudou de lugar',true);
    const tr=linha(pos);if(tr){tr.scrollIntoView({block:'nearest'});tr.classList.add('movido');setTimeout(()=>tr.classList.remove('movido'),1200)}};
- const fimSeguro=e=>{const arrastava=!!dg;fim(e);if(arrastava)setTimeout(()=>{semClique=false},350)};
+ const fimSeguro=e=>{const arrastava=!!dg||lp;lp=false;fim(e);if(arrastava)setTimeout(()=>{semClique=false},350)};
  document.addEventListener('pointerup',fimSeguro);document.addEventListener('pointercancel',fimSeguro);
  /* depois de arrastar, o soltar não conta como toque (não abre o horário nem edita) */
  tb.addEventListener('click',e=>{if(semClique){semClique=false;e.stopPropagation();e.preventDefault()}},true);
  tb.addEventListener('contextmenu',e=>{if(e.target.closest('tr.s'))e.preventDefault()});
+ /* segurar o título: pergunta se quer selecionar e mostra as setas para levar o momento */
+ const mdSel=document.getElementById('mdSel'),bar=document.getElementById('barMov');let selR=null,abriuEm=0;
+ window.addEventListener('click',e=>{if(e.target===mdSel&&Date.now()-abriuEm<800)e.stopPropagation()},true);
+ function perguntaSel(i){document.getElementById('slTxt').textContent='“'+(sem(rows[i].a)||'Momento')+'”'+(sem(rows[i].h)?' às '+sem(rows[i].h):'');
+   selR=rows[i];abriuEm=Date.now();abre('mdSel')}
+ const idxSel=()=>rows.indexOf(selR);
+ function pinta(){tb.querySelectorAll('.selm').forEach(x=>x.classList.remove('selm'));const i=idxSel();if(i<0){paraSel();return}
+   const f=blocoDe(i);for(let j=i;j<f;j++){const l=linha(j);if(l)l.classList.add('selm')}
+   const tit=rows.map((r,k)=>r.s?k:-1).filter(k=>k>-1),p=tit.indexOf(i);
+   document.getElementById('bmNome').textContent=(sem(rows[i].h)?sem(rows[i].h)+' · ':'')+(sem(rows[i].a)||'Momento');
+   document.getElementById('bmSobe').disabled=p<=0;document.getElementById('bmTopo').disabled=p<=0;
+   document.getElementById('bmDesce').disabled=p<0||p>=tit.length-1;document.getElementById('bmFim').disabled=p<0||p>=tit.length-1}
+ function iniciaSel(){fecha();bar.hidden=false;document.body.classList.add('selecionando');pinta();
+   const l=linha(idxSel());if(l)l.scrollIntoView({block:'center',behavior:'smooth'})}
+ function paraSel(){selR=null;bar.hidden=true;document.body.classList.remove('selecionando');tb.querySelectorAll('.selm').forEach(x=>x.classList.remove('selm'))}
+ function leva(passo){const i=idxSel();if(i<0)return;const tit=rows.map((r,k)=>r.s?k:-1).filter(k=>k>-1),p=tit.indexOf(i);
+   let q=passo==='topo'?0:passo==='fim'?tit.length-1:p+passo;if(q<0||q>=tit.length||q===p)return;
+   const antigos=medir();snap();const f=blocoDe(i),bloco=rows.splice(i,f-i);
+   const t2=rows.map((r,k)=>r.s?k:-1).filter(k=>k>-1);let pos;
+   if(q>p){const a=t2[q-1];pos=blocoDe(a)}else pos=t2[q];
+   rows.splice(pos,0,...bloco);recalcula(antigos);salva();draw();pinta();
+   const l=linha(idxSel());if(l)l.scrollIntoView({block:'center',behavior:'smooth'})}
+ document.getElementById('slSim').addEventListener('click',iniciaSel);
+ document.getElementById('bmSobe').addEventListener('click',()=>leva(-1));
+ document.getElementById('bmDesce').addEventListener('click',()=>leva(1));
+ document.getElementById('bmTopo').addEventListener('click',()=>leva('topo'));
+ document.getElementById('bmFim').addEventListener('click',()=>leva('fim'));
+ document.getElementById('bmOk').addEventListener('click',()=>{const n=selR?sem(selR.a):'';paraSel();if(n!=null)aviso('Pronto! O momento ficou no lugar escolhido',true)});
+ window.redesenhaSel=()=>{if(selR)pinta()};
 }
 tb.addEventListener('click',e=>{const mm=e.target.closest('[data-musica]');if(mm){maisMusica(+mm.dataset.musica);return}
   const th=e.target.closest('td.th');if(th){abreHora(+th.closest('tr').dataset.i);return}
