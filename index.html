@@ -89,6 +89,10 @@ body.arrastando #main{touch-action:none}
 #swFundo:not(.dir) span:first-child{visibility:hidden}#swFundo:not(.dir) span:last-child{visibility:visible}
 .btn.del{background:#d93025;border-color:#d93025;color:#fff}
 .btn.del:hover{background:#b3261e}
+.btn.add{background:#e6f4ea;border-color:#8fcfa0;color:#0d5f26;font-weight:700}
+.btn.add:hover{background:#d3eedc}
+#adOnde{width:100%}
+#adCats{margin-top:8px}
 td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
@@ -258,6 +262,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <label for="selProg">Programação</label>
     <select id="selProg"></select>
     <button class="btn pri" id="novaProg" type="button">+ Nova programação</button>
+    <button class="btn add" id="addMom" type="button">+ Adicionar momento</button>
     <button class="btn" id="apagaProg" type="button">🗑 Apagar esta</button>
     <button class="btn" id="gerProg" type="button">🗂 Apagar as que já passaram</button>
   </div>
@@ -348,6 +353,16 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <button class="btn" type="button" id="mhTirar">Voltar ao horário original</button>
   </div>
   <p class="msmall">O horário antigo fica riscado e os próximos momentos se ajustam a partir deste.</p>
+</div></div>
+
+<div class="md" id="mdAdd" hidden role="dialog" aria-modal="true" aria-labelledby="maT"><div class="mbox">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="maT">Adicionar momento</h2>
+  <label class="fl" for="adOnde">Onde colocar</label>
+  <select id="adOnde" class="inp"></select>
+  <p class="fl" style="margin-top:14px">Toque no momento que quer acrescentar:</p>
+  <div class="cats" id="adCats"></div>
+  <p class="msmall">Ele entra com o horário certo e os quadrados prontos para preencher. Os momentos seguintes passam para frente pelo tempo dele. Para mudar de lugar depois, segure o título e arraste.</p>
 </div></div>
 
 <div class="md" id="mdExc" hidden role="dialog" aria-modal="true" aria-labelledby="mxT"><div class="mbox">
@@ -748,6 +763,33 @@ gerApaga.addEventListener('click',()=>{if(!gerSel.size)return;
    salva();draw();fecha();aviso((tirou.length>1?'Momento excluído':'Linha excluída')+(menos?': os próximos horários voltaram '+menos+' min':''),true)}
  mxTudo.addEventListener('click',()=>{if(alvoI>=0)exclui(alvoI,fimBloco(alvoI))});
  mxLinha.addEventListener('click',()=>{if(alvoI>=0)exclui(alvoI,alvoI+1)});
+}
+
+/* ---------- + Adicionar momento (Louvor, Oração, Sorteio...) na programação aberta ---------- */
+{const md=document.getElementById('mdAdd'),onde=document.getElementById('adOnde'),cats=document.getElementById('adCats');
+ cats.innerHTML=CATS.map(([c,n])=>'<button type="button" class="'+c+' s" data-ad="'+c+'">+ '+n+'</button>').join('');
+ const titulos=()=>rows.map((r,i)=>r.s?i:-1).filter(i=>i>-1);
+ const fimDe=i=>{let f=i+1;while(f<rows.length&&!rows[f].s)f++;return f};
+ /* minutos que o momento ocupa: até o próximo título, ou a soma das linhas */
+ function tamanho(i){const f=fimDe(i),t=hora(rows[i].h);let nx=null;for(let j=f;j<rows.length;j++)if(rows[j].s){nx=hora(rows[j].h);break}
+   let soma=0;for(let j=i+1;j<f;j++)soma+=dur(rows[j].h)||0;return t!=null&&nx!=null&&nx>=t?nx-t:(soma||5)}
+ function abreAdd(){const ts=titulos();
+   onde.innerHTML='<option value="-1">No fim da programação</option>'+ts.map(i=>'<option value="'+i+'">Depois de: '+esc((sem(rows[i].h)?sem(rows[i].h)+' · ':'')+(sem(rows[i].a)||'momento'))+'</option>').join('');
+   onde.value='-1';abre('mdAdd')}
+ document.getElementById('addMom').addEventListener('click',abreAdd);
+ cats.addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(!b)return;const c=b.dataset.ad,M=MODS[c],depois=+onde.value;
+   let pos,ini=null;
+   if(depois>=0){pos=fimDe(depois);const t=hora(rows[depois].h);if(t!=null)ini=t+tamanho(depois)}
+   else{pos=rows.length;const ts=titulos();if(ts.length){const u=ts[ts.length-1],t=hora(rows[u].h);if(t!=null)ini=t+tamanho(u)}}
+   if(ini==null)ini=19*60;
+   const novas=[{c,s:true,h:fmt(ini),a:M.t,w:'',so:M.tso||'',ok:false,ph:{w:M.tw||''}}];let d=0;
+   M.f.forEach(l=>{novas.push({c,s:false,h:l.h||'',a:l.a||'',w:'',so:l.so||'',ok:false,ph:{a:l.pa||'',w:l.pw||'',so:l.pso||''}});d+=dur(l.h||'')||0});
+   snap();rows.splice(pos,0,...novas);
+   /* os momentos seguintes passam para frente pelo tempo do novo */
+   if(d)for(let j=pos+novas.length;j<rows.length;j++){const r=rows[j];if(r.s){const h=hora(r.h);if(h!=null)r.h=fmt(h+d)}}
+   salva();draw();fecha();
+   const tr=linha(pos);if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('movido');setTimeout(()=>tr.classList.remove('movido'),1200)}
+   aviso(M.t+' acrescentado'+(d?': os próximos horários passaram '+d+' min para frente':''),true)});
 }
 
 listaProg();draw();
