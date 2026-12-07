@@ -12,6 +12,7 @@ Site: https://gugaftv01.github.io/LITURGIA_IGREJA/
 - **Tocar em qualquer quadrado** para editar o texto ali mesmo.
 - **Segurar o título** de um momento e arrastar para mudar ele de lugar; os horários se refazem sozinhos.
 - **+ Nova programação**: escolha os momentos (Recepção, Louvor, Oração, Mensagem / pregador, Música especial, Sorteio, Peça, Dinâmica, Encerramento) e quantas vezes cada um; a programação abre na tabela pronta para preencher.
+- **Arrastar uma linha para o lado** (no celular) para excluir, com a pergunta "Tem certeza que deseja excluir?". No título, dá para excluir o momento inteiro ou só o título.
 - **+ Música** embaixo das músicas de cada louvor para acrescentar mais uma (os próximos horários passam 5 min para frente).
 - **🗂 Apagar as que já passaram**: cada programação pode ter data; as que já passaram vêm marcadas para apagar de uma vez.
 - **✎ Editar** para cores, acrescentar, mover ou apagar linhas.

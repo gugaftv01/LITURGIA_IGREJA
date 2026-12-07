@@ -80,6 +80,15 @@ body.arrastando #main{touch-action:none}
 .ger .gi input[type=date]{font:inherit;font-size:14px;min-height:36px;border:1px solid #c7c7c7;border-radius:6px;padding:0 6px;background:#fff}
 .ger .tag{font-size:12px;font-weight:700;color:#8a5a00}
 .ger .tag.at{color:#137333}.ger .tag.sd{color:#777}
+#tb tr[data-i]{touch-action:pan-y}
+#main tr.swp{position:relative;z-index:2;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#swFundo{position:fixed;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:0 18px;background:#f3b8b2;color:#7a1610;font-weight:800;pointer-events:none;border-radius:4px}
+#swFundo[hidden]{display:none}
+#swFundo.pronto{background:#d93025;color:#fff}
+#swFundo span:last-child{visibility:hidden}#swFundo.dir span:first-child{visibility:visible}#swFundo.dir span:last-child{visibility:hidden}
+#swFundo:not(.dir) span:first-child{visibility:hidden}#swFundo:not(.dir) span:last-child{visibility:visible}
+.btn.del{background:#d93025;border-color:#d93025;color:#fff}
+.btn.del:hover{background:#b3261e}
 td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
@@ -273,7 +282,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     </table>
   </div>
   <div class="addrow"><button class="btn" type="button" data-add="1">+ Acrescentar título de momento</button><button class="btn" type="button" data-add="0">+ Acrescentar linha</button></div>
-  <p class="note" id="nota">Marque o quadrado quando cada momento <b>começar</b>: a página anota a hora e, se estiver atrasado ou adiantado, ajusta sozinha os próximos horários (o horário previsto fica riscado embaixo). Toque em qualquer quadrado para mudar o texto ali mesmo. Toque no <b>horário</b> para colocar um novo (o antigo fica riscado). <b>Segure o título</b> de um momento e arraste para mudar ele de lugar (os horários se refazem sozinhos). Use <b>Editar</b> para cores, apagar ou acrescentar linhas.</p>
+  <p class="note" id="nota">Marque o quadrado quando cada momento <b>começar</b>: a página anota a hora e, se estiver atrasado ou adiantado, ajusta sozinha os próximos horários (o horário previsto fica riscado embaixo). Toque em qualquer quadrado para mudar o texto ali mesmo. Toque no <b>horário</b> para colocar um novo (o antigo fica riscado). <b>Segure o título</b> de um momento e arraste para mudar ele de lugar (os horários se refazem sozinhos). No celular, <b>arraste uma linha para o lado</b> para excluir. Use <b>Editar</b> para cores, apagar ou acrescentar linhas.</p>
 </div>
 <div class="md" id="mdPrint" hidden role="dialog" aria-modal="true" aria-labelledby="mpT"><div class="mbox">
   <button class="mx" type="button" data-close aria-label="Fechar">×</button>
@@ -301,7 +310,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <li>Para começar do zero, toque em <b>+ Nova programação</b>: escolha os momentos com o <b>+</b> e coloque os responsáveis.</li>
     <li>Toque em qualquer quadrado e escreva ali mesmo. <b>Enter</b> confirma. Toque no nome do evento, na barra de cima, para trocar.</li>
     <li>Toque no <b>horário</b> para colocar um horário novo: o antigo fica riscado.</li>
-    <li>Para mudar um momento de lugar, <b>segure o título</b> dele e arraste para cima ou para baixo.</li><li>Para cores e linhas, toque em <b>✎ Editar</b>.</li>
+    <li>Para mudar um momento de lugar, <b>segure o título</b> dele e arraste para cima ou para baixo.</li><li>Para excluir, <b>arraste a linha para o lado</b> (no celular). Aparece a pergunta “Tem certeza que deseja excluir?”.</li><li>Para cores e linhas, toque em <b>✎ Editar</b>.</li>
     <li>Para um momento novo, use <b>+ Acrescentar título de momento</b> e escolha a cor (Recepção, Louvor, Oração, Mensagem/pregador, Música especial…).</li>
     <li>Use <b>+</b> na linha para colocar uma linha logo abaixo, <b>↑ ↓</b> para mudar de lugar e <b>Apagar</b> para tirar.</li>
     <li>No dia, marque o quadrado quando cada momento <b>começar</b>. Os próximos horários se ajustam ao atraso ou adiantamento (vermelho = atrasado, verde = adiantado).</li>
@@ -339,6 +348,18 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <button class="btn" type="button" id="mhTirar">Voltar ao horário original</button>
   </div>
   <p class="msmall">O horário antigo fica riscado e os próximos momentos se ajustam a partir deste.</p>
+</div></div>
+
+<div class="md" id="mdExc" hidden role="dialog" aria-modal="true" aria-labelledby="mxT"><div class="mbox">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="mxT">Tem certeza que deseja excluir?</h2>
+  <p id="mxTxt" style="margin:6px 0 4px"></p>
+  <div class="mact">
+    <button class="btn del" type="button" id="mxTudo">Sim, excluir o momento inteiro</button>
+    <button class="btn del" type="button" id="mxLinha">Sim, excluir</button>
+    <button class="btn" type="button" data-close>Cancelar</button>
+  </div>
+  <p class="msmall">Se excluir sem querer, toque em <b>Desfazer</b>.</p>
 </div></div>
 
 <div class="md" id="mdGer" hidden role="dialog" aria-modal="true" aria-labelledby="mgT"><div class="mbox">
@@ -690,6 +711,44 @@ gerApaga.addEventListener('click',()=>{if(!gerSel.size)return;
   if(!gerConf){gerConf=1;gerApaga.className='btn pri';gerApaga.textContent='Confirmar: apagar '+gerSel.size+(gerSel.size>1?' programações':' programação');return}
   const n=gerSel.size;progs.list=progs.list.filter(p=>!gerSel.has(p.id));gerSel=new Set();fecha();
   trocaProg((progs.list.find(p=>p.id===progs.cur)||progs.list[0]).id);aviso(n+(n>1?' programações apagadas':' programação apagada'),false)});
+
+/* ---------- arrastar a linha para o lado para excluir (celular) ---------- */
+{const LIM=90;let sw=null,engole=false;
+ const fundo=document.createElement('div');fundo.id='swFundo';fundo.hidden=true;fundo.innerHTML='<span>🗑 Excluir</span><span>Excluir 🗑</span>';document.body.appendChild(fundo);
+ const volta=tr=>{tr.style.transition='transform .18s';tr.style.transform='';setTimeout(()=>{tr.classList.remove('swp');tr.style.transition=''},200);fundo.hidden=true};
+ tb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||edit)return;const tr=e.target.closest('tr[data-i]');if(!tr||e.target.closest('.ck,.ac,button'))return;
+   sw={tr,i:+tr.dataset.i,x:e.clientX,y:e.clientY,dx:0,on:false}});
+ document.addEventListener('pointermove',e=>{if(!sw)return;if(document.body.classList.contains('arrastando')){sw=null;return}
+   const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+   if(!sw.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){sw=null;return}/* rolando a tela */
+     if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.5)return;
+     sw.on=true;engole=true;const a=document.activeElement;if(a&&a.isContentEditable)a.blur();const s=getSelection();if(s)s.removeAllRanges();
+     const r=sw.tr.getBoundingClientRect();Object.assign(fundo.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});fundo.hidden=false;sw.tr.classList.add('swp')}
+   sw.dx=dx;sw.tr.style.transform='translateX('+dx+'px)';fundo.classList.toggle('pronto',Math.abs(dx)>=LIM);fundo.classList.toggle('dir',dx>0)});
+ const solta=e=>{if(!sw)return;const s=sw;sw=null;if(!s.on)return;
+   setTimeout(()=>{engole=false},350);
+   if(e.type!=='pointercancel'&&Math.abs(s.dx)>=LIM){volta(s.tr);pergunta(s.i)}else volta(s.tr)};
+ document.addEventListener('pointerup',solta);document.addEventListener('pointercancel',solta);
+ tb.addEventListener('click',e=>{if(engole){engole=false;e.stopPropagation();e.preventDefault()}},true);
+ /* confirmação */
+ const md=document.getElementById('mdExc'),mxTxt=document.getElementById('mxTxt'),mxTudo=document.getElementById('mxTudo'),mxLinha=document.getElementById('mxLinha');let alvoI=-1;
+ const fimBloco=i=>{let f=i+1;while(f<rows.length&&!rows[f].s)f++;return f};
+ function pergunta(i){alvoI=i;const r=rows[i],nome=sem(r.a)||sem(r.w)||'(linha sem texto)';
+   if(r.s){const n=fimBloco(i)-i-1;mxTxt.innerHTML='Momento <b>'+esc(nome)+'</b>'+(n?' e as '+n+' linha'+(n>1?'s':'')+' de baixo':'')+'.';
+     mxTudo.hidden=!n;mxTudo.textContent='Sim, excluir o momento inteiro';mxLinha.textContent=n?'Só o título':'Sim, excluir'}
+   else{mxTxt.innerHTML='Linha <b>'+esc(nome)+'</b>.';mxTudo.hidden=true;mxLinha.textContent='Sim, excluir'}
+   abre('mdExc');(mxTudo.hidden?mxLinha:mxTudo).focus()}
+ /* tira linhas e puxa os horários seguintes para trás pelo tempo que saiu */
+ function exclui(i,f){const r=rows[i];let menos=0;
+   if(r.s&&f>i+1||r.s&&f===i+1){const t=hora(r.h);let nx=null;for(let j=f;j<rows.length;j++)if(rows[j].s){nx=hora(rows[j].h);break}
+     if(f>i+1)menos=t!=null&&nx!=null&&nx>=t?nx-t:0}
+   else for(let j=i;j<f;j++)menos+=dur(rows[j].h)||0;
+   snap();const tirou=rows.splice(i,f-i);
+   if(menos)for(let j=i;j<rows.length;j++){const x=rows[j];if(x.s){const h=hora(x.h);if(h!=null)x.h=fmt(h-menos)}}
+   salva();draw();fecha();aviso((tirou.length>1?'Momento excluído':'Linha excluída')+(menos?': os próximos horários voltaram '+menos+' min':''),true)}
+ mxTudo.addEventListener('click',()=>{if(alvoI>=0)exclui(alvoI,fimBloco(alvoI))});
+ mxLinha.addEventListener('click',()=>{if(alvoI>=0)exclui(alvoI,alvoI+1)});
+}
 
 listaProg();draw();
 
