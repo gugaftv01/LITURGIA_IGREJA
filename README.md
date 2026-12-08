@@ -12,7 +12,9 @@ Site: https://gugaftv01.github.io/LITURGIA_IGREJA/
 - **Tocar em qualquer quadrado** para editar o texto ali mesmo.
 - **Segurar o título** de um momento: aparece "Você deseja selecionar este momento?" e, depois do Sim, as setas ⏫ Começo, ⬆️ Subir, ⬇️ Descer, ⏬ Fim e ✓ Pronto para levar o momento para onde quiser; os horários se refazem sozinhos.
 - **+ Nova programação**: escolha os momentos (Recepção, Louvor, Oração, Mensagem / pregador, Música especial, Sorteio, Peça, Dinâmica, Encerramento) e quantas vezes cada um; a programação abre na tabela pronta para preencher.
-- **+ Adicionar momento**: acrescenta Recepção, Louvor, Oração, Mensagem, Música especial, Sorteio, Peça, Dinâmica ou Encerramento na programação aberta, no fim ou depois de um momento escolhido (os horários seguintes passam para frente).
+- **+ Adicionar momento**: acrescenta Recepção, Louvor, Oração, Mensagem, Música especial, Sorteio, Peça, Dinâmica, Anúncios ou Encerramento na programação aberta, no fim ou depois de um momento escolhido (os horários seguintes passam para frente).
+- **+ Novo título**: cria um título com o nome que quiser (ex.: Batismo), no fim ou depois de um momento escolhido.
+- **Anúncios** (modelo pronto): Anúncios com sonoplasta (microfone), Ofertório (música), Momento da família (fundo musical) e Prova e vídeo (vídeo). Aparece em "+ Adicionar momento" e em "+ Nova programação".
 - **Arrastar uma linha para o lado** (no celular) para excluir, com a pergunta "Tem certeza que deseja excluir?". No título, dá para excluir o momento inteiro ou só o título.
 - **+ Música** embaixo das músicas de cada louvor para acrescentar mais uma (os próximos horários passam 5 min para frente).
 - **🗂 Apagar as que já passaram**: cada programação pode ter data; as que já passaram vêm marcadas para apagar de uma vez.
