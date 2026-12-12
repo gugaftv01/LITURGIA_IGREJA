@@ -628,16 +628,19 @@ function draw(){rows.forEach(r=>{if(r.c==='esc')r.c='esab'});/* nome antigo da E
 /* Editar: segurar ⠿ Arrastar e levar a linha para onde quiser (mouse ou dedo) */
 {let pd=null;
  const limpaE=()=>{tb.querySelectorAll('.arr,.alvo,.alvo-fim').forEach(x=>x.classList.remove('arr','alvo','alvo-fim'));document.body.classList.remove('arrastando')};
- function alvoE(y){for(const tr of tb.querySelectorAll('tr[data-i]')){const b=tr.getBoundingClientRect();if(y<b.top+b.height/2)return +tr.dataset.i}return -1}
+ function alvoE(y){for(const tr of tb.querySelectorAll(pd.bloco?'tr.s[data-i]':'tr[data-i]')){const b=tr.getBoundingClientRect();if(y<b.top+b.height/2)return +tr.dataset.i}return -1}
  function marcaE(y){tb.querySelectorAll('.alvo,.alvo-fim').forEach(x=>x.classList.remove('alvo','alvo-fim'));const a=alvoE(y);pd.a=a;
    if(a===-1){const l=linha(rows.length-1);if(l)l.classList.add('alvo-fim')}else{const l=linha(a);if(l)l.classList.add('alvo')}}
  tb.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-puxa]');if(!h||!edit||e.button)return;e.preventDefault();
    const a=document.activeElement;if(a&&a.isContentEditable)a.blur();
-   pd={i:+h.closest('tr').dataset.i,a:null,y:e.clientY};try{h.setPointerCapture(e.pointerId)}catch(_){}
-   linha(pd.i).classList.add('arr');document.body.classList.add('arrastando');marcaE(e.clientY)});
+   const i0=+h.closest('tr').dataset.i,bl=!!rows[i0].s;pd={i:i0,a:null,y:e.clientY,bloco:bl,f:bl?blocoFim(i0):i0+1};try{h.setPointerCapture(e.pointerId)}catch(_){}
+   for(let j=pd.i;j<pd.f;j++){const l=linha(j);if(l)l.classList.add('arr')}document.body.classList.add('arrastando');marcaE(e.clientY)});
  document.addEventListener('pointermove',e=>{if(!pd)return;e.preventDefault();pd.y=e.clientY;marcaE(e.clientY);
    const m=70;if(e.clientY<m)scrollBy(0,-14);else if(e.clientY>innerHeight-m)scrollBy(0,14)});
- const soltaE=e=>{if(!pd)return;const {i,a}=pd;pd=null;limpaE();
+ const soltaE=e=>{if(!pd)return;const {i,a,bloco,f}=pd;pd=null;limpaE();
+   if(bloco){if(e.type==='pointercancel'||a==null)return;const pos=moveBloco(i,a);if(pos<0)return;
+     for(let j=pos;j<pos+(f-i);j++){const l=linha(j);if(l){l.classList.add('movido');setTimeout(()=>l.classList.remove('movido'),1200)}}
+     aviso('Momento "'+sem(rows[pos].a)+'" movido com as linhas dele; os horários se refizeram',true);return}
    if(e.type==='pointercancel'||a==null||a===i||a===i+1||(a===-1&&i===rows.length-1))return;
    snap();const [r]=rows.splice(i,1);const pos=a===-1?rows.length:(a>i?a-1:a);rows.splice(pos,0,r);salva();draw();
    const l=linha(pos);if(l){l.classList.add('movido');setTimeout(()=>l.classList.remove('movido'),1200)}
@@ -721,6 +724,10 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
    const antigos=medir();snap();const bloco=rows.splice(i,f-i);let pos=a===-1?rows.length:(a>i?a-(f-i):a);rows.splice(pos,0,...bloco);
    recalcula(antigos);salva();draw();aviso('Momento "'+sem(bloco[0].a)+'" mudou de lugar',true);
    const tr=linha(pos);if(tr){tr.scrollIntoView({block:'nearest'});tr.classList.add('movido');setTimeout(()=>tr.classList.remove('movido'),1200)}};
+ /* usado também no Editar: leva o título com todas as linhas dele e refaz os horários */
+ window.moveBloco=(i,a)=>{const f=blocoDe(i);if(a===i||a===f||(a>i&&a<f))return -1;
+   const antigos=medir();snap();const bloco=rows.splice(i,f-i);const pos=a===-1?rows.length:(a>i?a-(f-i):a);rows.splice(pos,0,...bloco);recalcula(antigos);salva();draw();return pos};
+ window.blocoFim=blocoDe;
  const fimSeguro=e=>{const arrastava=!!dg||lp;lp=false;fim(e);if(arrastava)setTimeout(()=>{semClique=false},350)};
  document.addEventListener('pointerup',fimSeguro);document.addEventListener('pointercancel',fimSeguro);
  /* depois de arrastar, o soltar não conta como toque (não abre o horário nem edita) */
