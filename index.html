@@ -111,7 +111,7 @@ body.selecionando #main{padding-bottom:120px}
 .adNovo{display:flex;gap:8px;margin-top:6px}.adNovo .inp{flex:1;min-width:0}
 td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
 tr.s td.e:empty::before{color:rgba(0,0,0,.48)}
-#main tr.louv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.esab:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
+#main tr.louv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.esab:not(.s) td[data-k=a]:not(:empty)::before,#main tr.ora:not(.s) td[data-k=a]:not(:empty)::before,#main tr.msg:not(.s) td[data-k=a]:not(:empty)::before,#main tr.mus:not(.s) td[data-k=a]:not(:empty)::before,#main tr.prv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.cri:not(.s) td[data-k=a]:not(:empty)::before,#main tr.fam:not(.s) td[data-k=a]:not(:empty)::before,#main tr.ofe:not(.s) td[data-k=a]:not(:empty)::before,#main tr.anu:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
 .ac label{display:inline-flex;align-items:center;gap:3px;font-size:12px;cursor:pointer}
@@ -802,6 +802,9 @@ const MODS={
  anu:{t:'Anúncios',tw:'Quem vai dar os anúncios',tso:'🚨 Microfone',d:5,f:[]},
  tit:{t:'',tw:'Quem vai fazer',f:[{h:'5 min',pa:'O que vai acontecer',pw:'Quem vai fazer',pso:'Sonoplastia'}]},
  fim:{t:'Encerramento',f:[{h:'10 min',pa:'Apelo / oração final',pw:'Quem vai fazer',so:'♪ ',pso:'Nome da música'}]}};
+/* todo título forte de uma linha ganha um quadradinho preso embaixo: tempo, quem vai fazer e o que o sonoplasta faz */
+[['ora','Motivo da oração'],['msg','Tema da mensagem'],['mus','Nome da música'],['prv','Tema / vídeo'],['cri','História / atividade'],['fam','Tema'],['ofe','Texto / apelo'],['anu','Avisos']].forEach(([c,det])=>{const M=MODS[c];if(M.f.length)return;
+  M.f=[{h:(M.d||5)+' min',pa:'↑ '+det,pw:M.tw||'Quem vai fazer',so:M.tso||'',pso:M.tpso||'O que o sonoplasta vai fazer'}];delete M.tw;delete M.tso;delete M.tpso});
 let ordem=[];/* categorias na ordem em que a pessoa foi tocando; cada toque entra no fim */
 const qtdDe=c=>ordem.filter(x=>x===c).length,nomeCat=c=>(CATS.find(x=>x[0]===c)||[c,c])[1];
 const nvEsc=document.getElementById('nvEsc'),nvIni=document.getElementById('nvIni'),nvOrd=document.getElementById('nvOrd');
