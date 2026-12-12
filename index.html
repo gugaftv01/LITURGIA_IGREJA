@@ -288,7 +288,9 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
 @page{size:A4 landscape;margin:10mm}
 @media print{.progbar{display:none!important}td.e:empty::before{content:none}}
 @media print{
-  .bar,.addrow,.note,.toast,.md,.ac,.ck,#main colgroup,#main .hd th:first-child{display:none!important}
+  .bar,.addrow,.note,.toast,.md,.ac,#main colgroup{display:none!important}
+  #main td.ck,#main .hd th:first-child{width:28px;padding:2px}
+  td.ck input[type=checkbox]{width:16px;height:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #main{table-layout:auto}#main td.h{width:70px}#main td:nth-child(4){width:25%}#main td:nth-child(5){width:20%}
   td.e:empty::before{content:none!important}
   .wrap{max-width:none;padding:0}.scroll{overflow:visible;border:0}
@@ -1070,11 +1072,11 @@ document.getElementById('pAgora').addEventListener('click',()=>{fecha();
   try{window.print()}catch(e){}});
 function arquivo(){
   const css=document.querySelector('style').textContent;
-  const tr=rows.map(r=>'<tr class="'+r.c+(r.s?' s':'')+'"><td class="h">'+r.h+'</td><td>'+r.a+'</td><td>'+r.w+'</td><td>'+r.so+'</td></tr>').join('');
+  const tr=rows.map(r=>'<tr class="'+r.c+(r.s?' s':'')+'"><td class="ck"><input type="checkbox" aria-label="Feito"'+(r.ok?' checked':'')+'></td><td class="h">'+r.h+'</td><td>'+r.a+'</td><td>'+r.w+'</td><td>'+r.so+'</td></tr>').join('');
   const R0=document.documentElement;return '<!DOCTYPE html><html lang="pt-BR" data-int="'+esc(R0.dataset.int||'normal')+'" style="'+esc(R0.getAttribute('style')||'')+'"><head><link rel="stylesheet" href="'+esc(document.querySelector('link[rel=stylesheet]').href)+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(prog.nome)+' – Programação</title>'+
     '<style>'+css+' .wrap{padding:12px} table{min-width:0} @media print{.wrap{padding:0}}</style></head><body><div class="wrap"><div class="scroll"><table>'+
-    '<colgroup><col style="width:82px"><col><col style="width:30%"><col style="width:22%"></colgroup>'+
-    '<thead><tr class="tt"><th colspan="4">'+esc(prog.nome)+' | PROGRAMAÇÃO OFICIAL</th></tr><tr class="hd"><th style="background:#3c3a9e">Horário</th><th>Liturgia / Atividade</th><th>Integrantes / Responsáveis</th><th>Sonoplastia</th></tr></thead>'+
+    '<colgroup><col style="width:34px"><col style="width:82px"><col><col style="width:30%"><col style="width:22%"></colgroup>'+
+    '<thead><tr class="tt"><th colspan="5">'+esc(prog.nome)+' | PROGRAMAÇÃO OFICIAL</th></tr><tr class="hd"><th aria-label="Feito"></th><th style="background:#3c3a9e">Horário</th><th>Liturgia / Atividade</th><th>Integrantes / Responsáveis</th><th>Sonoplastia</th></tr></thead>'+
     '<tbody>'+tr+'</tbody></table></div></div><script>addEventListener("load",function(){setTimeout(function(){print()},400)})<\/script></body></html>'}
 let dl=null;
 document.getElementById('pBaixar').addEventListener('click',async e=>{const b=e.currentTarget;pErr.textContent='';
