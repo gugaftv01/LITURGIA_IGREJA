@@ -607,7 +607,7 @@ function opts(c){return TIPOS.map(([v,t])=>'<option value="'+v+'"'+(v===c?' sele
 const ph=(r,k)=>r.ph&&r.ph[k]?esc(r.ph[k]):'';
 function cel(k,v,ph,cls,r){
   if(k==='h'&&!edit&&r&&(r.s||hora(r.h)!=null||r.nh!=null))return '<td class="e h th" data-k="h" tabindex="0" role="button" aria-label="Horário '+esc(sem(r.h)||'sem horário')+'. Toque para colocar um novo">'+v+'</td>';
-  return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="true" spellcheck="false">'+v+'</td>'}
+  return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="true" spellcheck="false" enterkeyhint="next">'+v+'</td>'}
 const linha=i=>tb.querySelector('tr[data-i="'+i+'"]');
 function draw(){rows.forEach(r=>{if(r.c==='esc')r.c='esab'});/* nome antigo da Escola Sabatina */P=plano();
   tb.innerHTML=rows.map((r,i)=>'<tr class="'+r.c+(r.s?' s':'')+(r.ok?' done':'')+'" data-i="'+i+'">'+
@@ -650,7 +650,18 @@ tb.addEventListener('focusout',e=>{const td=e.target;if(!td.matches||!td.matches
   const r=rows[td.closest('tr').dataset.i],k=td.dataset.k,v=limpa(td.innerHTML);
   if(v!==r[k]){if(antes){hist.push(antes);if(hist.length>50)hist.shift();bUndo.disabled=false}r[k]=v;salva()}
   td.innerHTML=v;antes=null});
-tb.addEventListener('keydown',e=>{if(e.target.matches('td.e[contenteditable]')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.blur()}
+/* Enter (ou o botão de retorno do celular): salva e já vai para o quadradinho de baixo */
+function proxCel(td){const vis=x=>x.getClientRects().length>0;
+  if(matchMedia('(max-width:700px)').matches){const all=[...tb.querySelectorAll('tr[data-i] td.e[contenteditable=true]:not([data-k=h])')].filter(vis);return all[all.indexOf(td)+1]||null}
+  for(let tr=td.closest('tr').nextElementSibling;tr;tr=tr.nextElementSibling){if(tr.dataset.i==null)continue;const c=tr.querySelector('td.e[contenteditable=true][data-k="'+td.dataset.k+'"]');if(c&&vis(c))return c}
+  return null}
+function focaFim(c){c.focus({preventScroll:true});try{const r=document.createRange();r.selectNodeContents(c);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(_){}
+  const b=c.getBoundingClientRect();if(b.top<60||b.bottom>innerHeight-(window.visualViewport?innerHeight-visualViewport.height:0)-40)c.scrollIntoView({block:'center',behavior:'smooth'})}
+tb.addEventListener('keydown',e=>{if(e.target.matches('td.e[contenteditable]')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();
+    const td=e.target,nx=proxCel(td),alvo=nx&&{i:nx.closest('tr').dataset.i,k:nx.dataset.k};
+    if(!nx){td.blur();return}
+    focaFim(nx);/* tira o foco do atual (salva) e coloca no de baixo */
+    if(!document.body.contains(nx)){const l=linha(alvo.i),c=l&&l.querySelector('td.e[data-k="'+alvo.k+'"]');if(c)focaFim(c)}}
   else if(e.target.matches('td.th')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abreHora(+e.target.closest('tr').dataset.i)}});
 tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDefault();
   const t=(e.clipboardData||window.clipboardData).getData('text');document.execCommand('insertText',false,t.replace(/\s+/g,' '))});
