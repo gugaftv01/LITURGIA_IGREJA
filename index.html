@@ -110,6 +110,7 @@ body.selecionando #main{padding-bottom:120px}
 #adCats{margin-top:8px}
 .adNovo{display:flex;gap:8px;margin-top:6px}.adNovo .inp{flex:1;min-width:0}
 td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
+tr.s td.e:empty::before{color:rgba(0,0,0,.48)}
 #main tr.louv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.esab:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
@@ -129,44 +130,48 @@ td{background:var(--bg,#fff)}
 .louv{--bg:#eef6fe}.louv.s{--bg:#b9e0fb}
 .mus{--bg:#f6f2fe}.mus.s{--bg:#dcd3fb}
 .ora{--bg:#fef9e9}.ora.s{--bg:#fce28a}
-.msg{--bg:#eefbf3}.msg.s{--bg:#b8f0cf}
 .sor{--bg:#fff7ec}.sor.s{--bg:#fdd3a8}
 .peca{--bg:#fff0f2}.peca.s{--bg:#fcccd4}
 .din{--bg:#effafb}.din.s{--bg:#c6eef0}
 .anu{--bg:#f5f9ea}.anu.s{--bg:#d9ebab}
 .tit{--bg:#f6f6f6}.tit.s{--bg:#dcdcdc}
+/* uma cor para cada momento */
+.msg{--bg:#fbf7f2}.msg.s{--bg:#e2c9a0}
+[data-int=suave] .msg{--bg:#fdfbf8}[data-int=suave] .msg.s{--bg:#f0e4d0}
+[data-int=forte] .msg{--bg:#f6eee1}[data-int=forte] .msg.s{--bg:#c0ab88}
+.prv{--bg:#fdf1f0}.prv.s{--bg:#f39c95}
+[data-int=suave] .prv{--bg:#fef8f8}[data-int=suave] .prv.s{--bg:#f9ceca}
+[data-int=forte] .prv{--bg:#fbdfdd}[data-int=forte] .prv.s{--bg:#cf857f}
+.cri{--bg:#fcf2fa}.cri.s{--bg:#ec9fd8}
+[data-int=suave] .cri{--bg:#fef8fc}[data-int=suave] .cri.s{--bg:#f6cfec}
+[data-int=forte] .cri{--bg:#f9e0f3}[data-int=forte] .cri.s{--bg:#c987b8}
+.ofe{--bg:#e8f7ed}.ofe.s{--bg:#5cc97f}
+[data-int=suave] .ofe{--bg:#f4fbf6}[data-int=suave] .ofe.s{--bg:#aee4bf}
+[data-int=forte] .ofe{--bg:#cbeed6}[data-int=forte] .ofe.s{--bg:#4eab6c}
+.fam{--bg:#edf8f5}.fam.s{--bg:#7fcbbb}
+[data-int=suave] .fam{--bg:#f6fbfa}[data-int=suave] .fam.s{--bg:#bfe5dd}
+[data-int=forte] .fam{--bg:#d6eee9}[data-int=forte] .fam.s{--bg:#6cad9f}
 .esab{--bg:#f1f3ff}.esab.s{--bg:#aab4f2}
-.prv{--bg:#fff3ee}.prv.s{--bg:#f9c9b3}
-.cri{--bg:#fef6fb}.cri.s{--bg:#f6c6e4}
-.ofe{--bg:#f2fbf6}.ofe.s{--bg:#a9e3c2}
 [data-int=suave] .rec,[data-int=suave] .fim{--bg:#eef1f7}
 [data-int=suave] .louv{--bg:#f7fbff}[data-int=suave] .louv.s{--bg:#d8eefd}
 [data-int=suave] .mus{--bg:#fbf9ff}[data-int=suave] .mus.s{--bg:#ece7fd}
 [data-int=suave] .ora{--bg:#fffcf2}[data-int=suave] .ora.s{--bg:#fdf0bd}
-[data-int=suave] .msg{--bg:#f7fdf9}[data-int=suave] .msg.s{--bg:#dcf7e8}
 [data-int=suave] .sor{--bg:#fffbf6}[data-int=suave] .sor.s{--bg:#fee6cf}
 [data-int=suave] .peca{--bg:#fff8f9}[data-int=suave] .peca.s{--bg:#fde2e7}
 [data-int=suave] .din{--bg:#f8fdfd}[data-int=suave] .din.s{--bg:#e0f6f7}
 [data-int=suave] .anu{--bg:#fafcf3}[data-int=suave] .anu.s{--bg:#eaf4cf}
 [data-int=suave] .tit{--bg:#fafafa}[data-int=suave] .tit.s{--bg:#ececec}
 [data-int=suave] .esab{--bg:#f8f9ff}[data-int=suave] .esab.s{--bg:#d2d8fa}
-[data-int=suave] .prv{--bg:#fff9f6}[data-int=suave] .prv.s{--bg:#fce1d4}
-[data-int=suave] .cri{--bg:#fffafd}[data-int=suave] .cri.s{--bg:#fbe0f1}
-[data-int=suave] .ofe{--bg:#f8fdfa}[data-int=suave] .ofe.s{--bg:#d2f1df}
 [data-int=forte] .rec,[data-int=forte] .fim{--bg:#c9d3e6}
 [data-int=forte] .louv{--bg:#d6ecfd}[data-int=forte] .louv.s{--bg:#7cc4f5}
 [data-int=forte] .mus{--bg:#ece6fd}[data-int=forte] .mus.s{--bg:#b9a8f5}
 [data-int=forte] .ora{--bg:#fdf0c4}[data-int=forte] .ora.s{--bg:#f8cf45}
-[data-int=forte] .msg{--bg:#d5f6e3}[data-int=forte] .msg.s{--bg:#7ee0a8}
 [data-int=forte] .sor{--bg:#fee6cc}[data-int=forte] .sor.s{--bg:#fbb470}
 [data-int=forte] .peca{--bg:#fde0e5}[data-int=forte] .peca.s{--bg:#f7a0b0}
 [data-int=forte] .din{--bg:#d7f3f5}[data-int=forte] .din.s{--bg:#8fdde2}
 [data-int=forte] .anu{--bg:#e8f2c9}[data-int=forte] .anu.s{--bg:#bcd96f}
 [data-int=forte] .tit{--bg:#ececec}[data-int=forte] .tit.s{--bg:#bdbdbd}
 [data-int=forte] .esab{--bg:#dfe3fd}[data-int=forte] .esab.s{--bg:#7f8ce8}
-[data-int=forte] .prv{--bg:#fde3d6}[data-int=forte] .prv.s{--bg:#f3a07a}
-[data-int=forte] .cri{--bg:#fbe3f2}[data-int=forte] .cri.s{--bg:#ec95cc}
-[data-int=forte] .ofe{--bg:#d9f4e4}[data-int=forte] .ofe.s{--bg:#6fd09a}
 b{font-weight:700}
 .note{font-size:13px;color:#555;margin-top:12px;max-width:760px}
 .md{position:fixed;inset:0;z-index:20;background:rgba(20,20,50,.55);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -548,7 +553,7 @@ const R=[
  ['fim',1,'22h10','Apelo e Oração final','Pr. Clebson','🚨 Microfone'],
  ['fim',1,'22h20','Não tardará','Sonoplastia','🚨 Soltar logo após o amém.']
 ];
-const TIPOS=[['rec','Recepção'],['esab','Escola Sabatina'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
+const TIPOS=[['rec','Recepção'],['esab','Escola Sabatina'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['fam','Momento da família'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
 const ORIG=R.map(r=>({c:r[0],s:!!r[1],h:r[2],a:r[3],w:r[4],so:r[5],ok:false}));
 const PKEY='liturgia-programas';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -777,7 +782,7 @@ mhIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();docum
 
 /* ---------- nova programação: montador ---------- */
 /* nova programação: escolher os momentos e abrir direto na tabela */
-const CATS=[['rec','Recepção'],['esab','Escola Sabatina'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Momento de ofertório'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['fim','Encerramento']];
+const CATS=[['rec','Recepção'],['esab','Escola Sabatina'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['fam','Momento da família'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['fim','Encerramento']];
 const SIMPLES=['rec','louv','ora','msg','mus'];
 /* o que cada momento cria na tabela: título (com horário) e linhas embaixo (com duração e dicas do que preencher) */
 const MODS={
@@ -789,11 +794,12 @@ const MODS={
  mus:{t:'Música especial',tw:'Quem vai cantar',tso:'🚨 Música especial',d:5,f:[]},
  prv:{t:'Provai e Vede',tw:'Quem vai fazer',tso:'🚨 Vídeo: ',tpso:'Qual vídeo',d:5,f:[]},
  cri:{t:'Cantinho das crianças',tw:'Quem vai fazer',tpso:'Música / fundo',d:10,f:[]},
- ofe:{t:'Momento de ofertório · Oferta e dízimo',tw:'Quem vai fazer',tso:'♪ Música: ',tpso:'Música do ofertório',d:5,f:[]},
+ fam:{t:'Momento da família',tw:'Quem vai fazer',tso:'🚨 Fundo musical: ',tpso:'Qual fundo musical',d:5,f:[]},
+ ofe:{t:'Ofertório',tw:'Quem vai fazer',tso:'♪ Música: ',tpso:'Música do ofertório',d:5,f:[]},
  sor:{t:'Sorteio',f:[{h:'5 min',pa:'Nome do sorteio',pw:'Quem vai fazer',so:'🚨 Fundo sorteio · ♪ ',pso:'Música'}]},
  peca:{t:'Peça',f:[{h:'15 min',pa:'Nome da peça',pw:'Quem vai fazer',pso:'Vai ter fundo? Qual?'},{a:'Participantes',pw:'Quem está participando'},{pa:'Preparação: o que precisa preparar antes'}]},
  din:{t:'Dinâmica',f:[{h:'10 min',pa:'Nome da dinâmica',pw:'Quem vai fazer',so:'♪ ',pso:'Música'}]},
- anu:{t:'Anúncios',tw:'Quem vai dar os anúncios',tso:'🚨 Microfone',f:[{h:'5 min',a:'Ofertório',pw:'Quem vai fazer',so:'♪ Música: ',pso:'Música do ofertório'},{h:'5 min',a:'Momento da família',pw:'Quem vai fazer',so:'🚨 Fundo musical: ',pso:'Qual fundo musical'},{h:'5 min',a:'Provai e Vede',pw:'Quem vai fazer',so:'🚨 Vídeo: ',pso:'Qual vídeo'}]},
+ anu:{t:'Anúncios',tw:'Quem vai dar os anúncios',tso:'🚨 Microfone',d:5,f:[]},
  tit:{t:'',tw:'Quem vai fazer',f:[{h:'5 min',pa:'O que vai acontecer',pw:'Quem vai fazer',pso:'Sonoplastia'}]},
  fim:{t:'Encerramento',f:[{h:'10 min',pa:'Apelo / oração final',pw:'Quem vai fazer',so:'♪ ',pso:'Nome da música'}]}};
 let ordem=[];/* categorias na ordem em que a pessoa foi tocando; cada toque entra no fim */
