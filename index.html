@@ -114,6 +114,8 @@ tr.s td.e:empty::before{color:rgba(0,0,0,.48)}
 #main tr.louv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.esab:not(.s) td[data-k=a]:not(:empty)::before,#main tr.ora:not(.s) td[data-k=a]:not(:empty)::before,#main tr.msg:not(.s) td[data-k=a]:not(:empty)::before,#main tr.mus:not(.s) td[data-k=a]:not(:empty)::before,#main tr.prv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.cri:not(.s) td[data-k=a]:not(:empty)::before,#main tr.fam:not(.s) td[data-k=a]:not(:empty)::before,#main tr.ofe:not(.s) td[data-k=a]:not(:empty)::before,#main tr.anu:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
+.ac .puxa{cursor:grab;touch-action:none;font-weight:700;background:#eef0fb;border-color:#b9bfe8;color:#2a2a7a;-webkit-user-select:none;user-select:none}
+body.arrastando .ac .puxa{cursor:grabbing}
 .ac label{display:inline-flex;align-items:center;gap:3px;font-size:12px;cursor:pointer}
 .ac label input{width:16px;height:16px}
 .mini{font:inherit;font-size:13px;height:32px;min-width:32px;padding:0 7px;border-radius:6px;border:1px solid #c7c7c7;background:#fff;cursor:pointer}
@@ -616,12 +618,32 @@ function draw(){rows.forEach(r=>{if(r.c==='esc')r.c='esab'});/* nome antigo da E
     '<td class="ac"><div class="grp">'+
       '<select aria-label="Cor da linha '+(i+1)+'">'+opts(r.c)+'</select>'+
       '<label title="Linha de título (negrito, cor forte)"><input type="checkbox" class="tit"'+(r.s?' checked':'')+'>Título</label>'+
+      '<button type="button" class="mini puxa" data-puxa title="Segure e arraste para onde quiser" aria-label="Arrastar linha '+(i+1)+'">⠿ Arrastar</button>'+
       '<button type="button" class="mini" data-m="-1" aria-label="Subir linha '+(i+1)+'"'+(i?'':' disabled')+'>↑</button>'+
       '<button type="button" class="mini" data-m="1" aria-label="Descer linha '+(i+1)+'"'+(i<rows.length-1?'':' disabled')+'>↓</button>'+
       '<button type="button" class="mini" data-ins aria-label="Acrescentar linha abaixo da '+(i+1)+'">+</button>'+
       '<button type="button" class="mini del" data-del aria-label="Apagar linha '+(i+1)+'">Apagar</button>'+
     '</div></td></tr>'+(fimLouvor(i)?'<tr class="addm louv"><td></td><td colspan="5"><button type="button" class="mini maism" data-musica="'+i+'">+ Música</button></td></tr>':'')).join('');
   conta();if(window.redesenhaSel)redesenhaSel()}
+/* Editar: segurar ⠿ Arrastar e levar a linha para onde quiser (mouse ou dedo) */
+{let pd=null;
+ const limpaE=()=>{tb.querySelectorAll('.arr,.alvo,.alvo-fim').forEach(x=>x.classList.remove('arr','alvo','alvo-fim'));document.body.classList.remove('arrastando')};
+ function alvoE(y){for(const tr of tb.querySelectorAll('tr[data-i]')){const b=tr.getBoundingClientRect();if(y<b.top+b.height/2)return +tr.dataset.i}return -1}
+ function marcaE(y){tb.querySelectorAll('.alvo,.alvo-fim').forEach(x=>x.classList.remove('alvo','alvo-fim'));const a=alvoE(y);pd.a=a;
+   if(a===-1){const l=linha(rows.length-1);if(l)l.classList.add('alvo-fim')}else{const l=linha(a);if(l)l.classList.add('alvo')}}
+ tb.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-puxa]');if(!h||!edit||e.button)return;e.preventDefault();
+   const a=document.activeElement;if(a&&a.isContentEditable)a.blur();
+   pd={i:+h.closest('tr').dataset.i,a:null,y:e.clientY};try{h.setPointerCapture(e.pointerId)}catch(_){}
+   linha(pd.i).classList.add('arr');document.body.classList.add('arrastando');marcaE(e.clientY)});
+ document.addEventListener('pointermove',e=>{if(!pd)return;e.preventDefault();pd.y=e.clientY;marcaE(e.clientY);
+   const m=70;if(e.clientY<m)scrollBy(0,-14);else if(e.clientY>innerHeight-m)scrollBy(0,14)});
+ const soltaE=e=>{if(!pd)return;const {i,a}=pd;pd=null;limpaE();
+   if(e.type==='pointercancel'||a==null||a===i||a===i+1||(a===-1&&i===rows.length-1))return;
+   snap();const [r]=rows.splice(i,1);const pos=a===-1?rows.length:(a>i?a-1:a);rows.splice(pos,0,r);salva();draw();
+   const l=linha(pos);if(l){l.classList.add('movido');setTimeout(()=>l.classList.remove('movido'),1200)}
+   aviso('Linha movida',true)};
+ document.addEventListener('pointerup',soltaE);document.addEventListener('pointercancel',soltaE);
+}
 /* última linha de um momento cujo título é Louvor */
 function tituloDe(i){for(let j=i;j>=0;j--)if(rows[j].s)return j;return -1}
 function fimLouvor(i){if(edit)return false;const t=tituloDe(i);if(t<0||rows[t].c!=='louv')return false;return i+1>=rows.length||rows[i+1].s}
