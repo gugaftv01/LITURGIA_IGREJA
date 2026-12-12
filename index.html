@@ -212,6 +212,10 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
 .esc .op.on{opacity:1;border-color:var(--t2)}
 .esc .op label{flex:1;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;min-height:36px}
 .esc .op input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:var(--t2)}
+.esc .pos{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--t2);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.nvOrd{margin-top:10px;padding:8px 10px;border:1px dashed #b9c0d0;border-radius:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.nvOrd .oi{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid rgba(0,0,0,.12);border-radius:999px;padding:2px 4px 2px 10px;font-weight:700}
+.nvOrd .oi button{border:0;background:rgba(0,0,0,.08);border-radius:50%;width:24px;height:24px;font-size:15px;line-height:1;cursor:pointer}
 .esc .qt{display:flex;align-items:center;gap:4px}
 .esc .qt b{min-width:20px;text-align:center}
 .mini.voltar{margin-bottom:10px;font-weight:700}
@@ -464,8 +468,9 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <div><label class="fl" for="nvData">Data</label><input id="nvData" class="inp" type="date"></div>
     <div><label class="fl" for="nvIni">Começa às</label><input id="nvIni" class="inp" type="time" value="19:00" step="60"></div>
   </div>
-  <p class="fl" style="margin-top:14px">Escolha os momentos que vão ter e quantas vezes cada um:</p>
+  <p class="fl" style="margin-top:14px">Escolha os momentos <b>na ordem</b> em que vão acontecer (o número mostra a posição de cada um):</p>
   <div class="esc" id="nvEsc"></div>
+  <div class="nvOrd" id="nvOrd" aria-live="polite"></div>
   <p class="merr" id="nvErr1" role="alert"></p>
   <div class="mact">
     <button class="btn pri" type="button" id="nvCont">Continuar →</button>
@@ -791,18 +796,28 @@ const MODS={
  anu:{t:'Anúncios',tw:'Quem vai dar os anúncios',tso:'🚨 Microfone',f:[{h:'5 min',a:'Ofertório',pw:'Quem vai fazer',so:'♪ Música: ',pso:'Música do ofertório'},{h:'5 min',a:'Momento da família',pw:'Quem vai fazer',so:'🚨 Fundo musical: ',pso:'Qual fundo musical'},{h:'5 min',a:'Provai e Vede',pw:'Quem vai fazer',so:'🚨 Vídeo: ',pso:'Qual vídeo'}]},
  tit:{t:'',tw:'Quem vai fazer',f:[{h:'5 min',pa:'O que vai acontecer',pw:'Quem vai fazer',pso:'Sonoplastia'}]},
  fim:{t:'Encerramento',f:[{h:'10 min',pa:'Apelo / oração final',pw:'Quem vai fazer',so:'♪ ',pso:'Nome da música'}]}};
-let qtd={};
-const nvEsc=document.getElementById('nvEsc'),nvIni=document.getElementById('nvIni');
-function pintaEsc(){nvEsc.innerHTML=CATS.map(([c,n])=>{const q=qtd[c]||0;return '<div class="op '+c+' s'+(q?' on':'')+'" data-c="'+c+'">'+
-  '<label><input type="checkbox" data-t'+(q?' checked':'')+'> '+n+'</label>'+
-  '<span class="qt"><button type="button" class="mini" data-q="-1" aria-label="Menos '+n+'"'+(q?'':' disabled')+'>−</button><b aria-label="Quantidade de '+n+'">'+q+'</b><button type="button" class="mini" data-q="1" aria-label="Mais '+n+'">+</button></span></div>'}).join('')}
-nvEsc.addEventListener('change',e=>{const op=e.target.closest('[data-c]');if(!op||!e.target.hasAttribute('data-t'))return;qtd[op.dataset.c]=e.target.checked?1:0;pintaEsc();nvEsc.querySelector('[data-c="'+op.dataset.c+'"] input').focus()});
-nvEsc.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const c=b.closest('[data-c]').dataset.c;qtd[c]=Math.max(0,Math.min(20,(qtd[c]||0)+(+b.dataset.q)));pintaEsc();
+let ordem=[];/* categorias na ordem em que a pessoa foi tocando; cada toque entra no fim */
+const qtdDe=c=>ordem.filter(x=>x===c).length,nomeCat=c=>(CATS.find(x=>x[0]===c)||[c,c])[1];
+const nvEsc=document.getElementById('nvEsc'),nvIni=document.getElementById('nvIni'),nvOrd=document.getElementById('nvOrd');
+function pintaEsc(){nvEsc.innerHTML=CATS.map(([c,n])=>{const q=qtdDe(c),pos=ordem.map((x,k)=>x===c?k+1:0).filter(Boolean);
+  return '<div class="op '+c+' s'+(q?' on':'')+'" data-c="'+c+'">'+
+  '<label><input type="checkbox" data-t'+(q?' checked':'')+'> <span>'+n+(pos.length?' <em class="pos">'+pos.map(k=>k+'º').join(', ')+'</em>':'')+'</span></label>'+
+  '<span class="qt"><button type="button" class="mini" data-q="-1" aria-label="Menos '+n+'"'+(q?'':' disabled')+'>−</button><b aria-label="Quantidade de '+n+'">'+q+'</b><button type="button" class="mini" data-q="1" aria-label="Mais '+n+'">+</button></span></div>'}).join('');
+  nvOrd.innerHTML=ordem.length?'<b>Ordem:</b> '+ordem.map((c,k)=>'<span class="oi '+c+' s">'+(k+1)+'. '+esc(nomeCat(c))+'<button type="button" data-tira="'+k+'" aria-label="Tirar '+esc(nomeCat(c))+' da posição '+(k+1)+'">×</button></span>').join(' ')+' <button type="button" class="mini" id="nvLimpa">Limpar</button>'
+    :'<span class="msmall">Toque nos momentos na ordem em que vão acontecer.</span>';
+  document.getElementById('nvErr1').textContent=''}
+const tiraUltimo=c=>{const k=ordem.lastIndexOf(c);if(k>-1)ordem.splice(k,1)};
+nvEsc.addEventListener('change',e=>{const op=e.target.closest('[data-c]');if(!op||!e.target.hasAttribute('data-t'))return;const c=op.dataset.c;
+  if(e.target.checked)ordem.push(c);else ordem=ordem.filter(x=>x!==c);pintaEsc();nvEsc.querySelector('[data-c="'+c+'"] input').focus()});
+nvEsc.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const c=b.closest('[data-c]').dataset.c;
+  if(+b.dataset.q>0){if(ordem.length<60)ordem.push(c)}else tiraUltimo(c);pintaEsc();
   const nb=nvEsc.querySelector('[data-c="'+c+'"] [data-q="'+b.dataset.q+'"]');(nb&&!nb.disabled?nb:nvEsc.querySelector('[data-c="'+c+'"] input')).focus()});
-function abreNovo(){document.getElementById('nvData').value=hoje();qtd={};SIMPLES.forEach(c=>qtd[c]=1);document.getElementById('nvNome').value='';nvIni.value='19:00';document.getElementById('nvErr1').textContent='';pintaEsc();abre('mdNovo')}
+nvOrd.addEventListener('click',e=>{const t=e.target.closest('[data-tira]');if(t){ordem.splice(+t.dataset.tira,1);pintaEsc();return}
+  if(e.target.id==='nvLimpa'){ordem=[];pintaEsc()}});
+function abreNovo(){document.getElementById('nvData').value=hoje();ordem=[];document.getElementById('nvNome').value='';nvIni.value='19:00';document.getElementById('nvErr1').textContent='';pintaEsc();abre('mdNovo')}
 function ini(){const v=nvIni.value;return /^\d{2}:\d{2}$/.test(v)?+v.slice(0,2)*60+(+v.slice(3)):19*60}
 document.getElementById('nvCont').addEventListener('click',()=>{
-  const lista=[];CATS.forEach(([c])=>{for(let k=0;k<(qtd[c]||0);k++)lista.push(c)});
+  const lista=ordem.slice();
   if(!lista.length){document.getElementById('nvErr1').textContent='Escolha pelo menos um momento.';return}
   const nome=(document.getElementById('nvNome').value.replace(/\s+/g,' ').trim()||'NOVA PROGRAMAÇÃO').toUpperCase();
   const cont={};lista.forEach(c=>cont[c]=(cont[c]||0)+1);const num={};
