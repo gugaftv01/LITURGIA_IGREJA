@@ -101,12 +101,15 @@ body.selecionando #main{padding-bottom:120px}
 #swFundo:not(.dir) span:first-child{visibility:hidden}#swFundo:not(.dir) span:last-child{visibility:visible}
 .btn.del{background:#d93025;border-color:#d93025;color:#fff}
 .btn.del:hover{background:#b3261e}
+.dpl{display:flex;flex-direction:column;gap:8px;margin-top:8px}.dpl[hidden]{display:none}.dpi{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #d0d7e2;border-radius:10px;background:#f7f8fb}.dpn{flex:1;min-width:0;display:flex;flex-direction:column}.dpn b{overflow-wrap:anywhere}.dpn small{color:#666;font-size:12px}
+.btn.lix{font-size:18px;padding:0 12px;border-color:#e3a3a0;background:#fff5f4}
 .btn.add{background:#e6f4ea;border-color:#8fcfa0;color:#0d5f26;font-weight:700}
 .btn.add:hover{background:#d3eedc}
 #adOnde{width:100%}
 #adCats{margin-top:8px}
 .adNovo{display:flex;gap:8px;margin-top:6px}.adNovo .inp{flex:1;min-width:0}
 td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
+#main tr.louv:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
 .ac label{display:inline-flex;align-items:center;gap:3px;font-size:12px;cursor:pointer}
@@ -131,6 +134,9 @@ td{background:var(--bg,#fff)}
 .din{--bg:#effafb}.din.s{--bg:#c6eef0}
 .anu{--bg:#f5f9ea}.anu.s{--bg:#d9ebab}
 .tit{--bg:#f6f6f6}.tit.s{--bg:#dcdcdc}
+.prv{--bg:#fff3ee}.prv.s{--bg:#f9c9b3}
+.cri{--bg:#fef6fb}.cri.s{--bg:#f6c6e4}
+.ofe{--bg:#f2fbf6}.ofe.s{--bg:#a9e3c2}
 [data-int=suave] .rec,[data-int=suave] .fim{--bg:#eef1f7}
 [data-int=suave] .louv{--bg:#f7fbff}[data-int=suave] .louv.s{--bg:#d8eefd}
 [data-int=suave] .mus{--bg:#fbf9ff}[data-int=suave] .mus.s{--bg:#ece7fd}
@@ -141,6 +147,9 @@ td{background:var(--bg,#fff)}
 [data-int=suave] .din{--bg:#f8fdfd}[data-int=suave] .din.s{--bg:#e0f6f7}
 [data-int=suave] .anu{--bg:#fafcf3}[data-int=suave] .anu.s{--bg:#eaf4cf}
 [data-int=suave] .tit{--bg:#fafafa}[data-int=suave] .tit.s{--bg:#ececec}
+[data-int=suave] .prv{--bg:#fff9f6}[data-int=suave] .prv.s{--bg:#fce1d4}
+[data-int=suave] .cri{--bg:#fffafd}[data-int=suave] .cri.s{--bg:#fbe0f1}
+[data-int=suave] .ofe{--bg:#f8fdfa}[data-int=suave] .ofe.s{--bg:#d2f1df}
 [data-int=forte] .rec,[data-int=forte] .fim{--bg:#c9d3e6}
 [data-int=forte] .louv{--bg:#d6ecfd}[data-int=forte] .louv.s{--bg:#7cc4f5}
 [data-int=forte] .mus{--bg:#ece6fd}[data-int=forte] .mus.s{--bg:#b9a8f5}
@@ -151,6 +160,9 @@ td{background:var(--bg,#fff)}
 [data-int=forte] .din{--bg:#d7f3f5}[data-int=forte] .din.s{--bg:#8fdde2}
 [data-int=forte] .anu{--bg:#e8f2c9}[data-int=forte] .anu.s{--bg:#bcd96f}
 [data-int=forte] .tit{--bg:#ececec}[data-int=forte] .tit.s{--bg:#bdbdbd}
+[data-int=forte] .prv{--bg:#fde3d6}[data-int=forte] .prv.s{--bg:#f3a07a}
+[data-int=forte] .cri{--bg:#fbe3f2}[data-int=forte] .cri.s{--bg:#ec95cc}
+[data-int=forte] .ofe{--bg:#d9f4e4}[data-int=forte] .ofe.s{--bg:#6fd09a}
 b{font-weight:700}
 .note{font-size:13px;color:#555;margin-top:12px;max-width:760px}
 .md{position:fixed;inset:0;z-index:20;background:rgba(20,20,50,.55);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -281,8 +293,8 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <label for="selProg">Programação</label>
     <select id="selProg"></select>
     <button class="btn pri" id="novaProg" type="button">+ Nova programação</button>
-    <button class="btn add" id="addMom" type="button">+ Adicionar momento</button><button class="btn add" id="addTit" type="button">+ Novo título</button>
-    <button class="btn" id="apagaProg" type="button">🗑 Apagar esta</button>
+    <button class="btn lix" id="apagaProg" type="button" aria-label="Apagar programação" title="Apagar programação">🗑</button>
+    <button class="btn add" id="addTit" type="button">+ Novo título</button>
     <button class="btn" id="gerProg" type="button">🗂 Apagar as que já passaram</button>
   </div>
   <div class="bar">
@@ -376,10 +388,10 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
 
 <div class="md" id="mdAdd" hidden role="dialog" aria-modal="true" aria-labelledby="maT"><div class="mbox">
   <button class="mx" type="button" data-close aria-label="Fechar">×</button>
-  <h2 id="maT">Adicionar momento</h2>
+  <h2 id="maT">Novo título</h2>
   <label class="fl" for="adOnde">Onde colocar</label>
   <select id="adOnde" class="inp"></select>
-  <p class="fl" style="margin-top:14px">Toque no momento que quer acrescentar:</p>
+  <p class="fl" style="margin-top:14px">Toque no título que quer acrescentar:</p>
   <div class="cats" id="adCats"></div>
   <label class="fl" for="adNome" style="margin-top:16px;display:block">Ou crie um título novo com o nome que quiser:</label>
   <div class="adNovo"><input id="adNome" class="inp" type="text" maxlength="80" placeholder="Ex.: Batismo, Homenagem, Santa Ceia" autocomplete="off"><button class="btn pri" type="button" id="adCriar">+ Criar título</button></div>
@@ -416,6 +428,18 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
   <p class="msmall">Se excluir sem querer, toque em <b>Desfazer</b>.</p>
 </div></div>
 
+<div class="md" id="mdDelP" hidden role="dialog" aria-modal="true" aria-labelledby="dpT"><div class="mbox">
+  <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+  <h2 id="dpT">Apagar programação</h2>
+  <div id="dpLista" class="dpl"></div>
+  <div id="dpConf" hidden>
+    <p style="margin:8px 0 2px">Tem certeza que deseja apagar a programação</p><p id="dpTxt" style="font-weight:700;margin:0 0 6px"></p>
+    <p class="msmall">Ela some para todos que usam o link.</p>
+    <div class="mact"><button class="btn del" type="button" id="dpSim">Sim, apagar</button><button class="btn" type="button" id="dpNao">Cancelar</button></div>
+  </div>
+  <p id="dpErr" class="msmall" style="color:#b3261e;margin:6px 0 0"></p>
+  <div class="mact"><button class="btn" type="button" data-close>Fechar</button></div>
+</div></div>
 <div class="md" id="mdGer" hidden role="dialog" aria-modal="true" aria-labelledby="mgT"><div class="mbox">
   <button class="mx" type="button" data-close aria-label="Fechar">×</button>
   <h2 id="mgT">Apagar programações</h2>
@@ -515,7 +539,7 @@ const R=[
  ['fim',1,'22h10','Apelo e Oração final','Pr. Clebson','🚨 Microfone'],
  ['fim',1,'22h20','Não tardará','Sonoplastia','🚨 Soltar logo após o amém.']
 ];
-const TIPOS=[['rec','Recepção'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
+const TIPOS=[['rec','Recepção'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Prova e vídeo'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
 const ORIG=R.map(r=>({c:r[0],s:!!r[1],h:r[2],a:r[3],w:r[4],so:r[5],ok:false}));
 const PKEY='liturgia-programas';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -714,10 +738,18 @@ function trocaProg(id){prog=progs.list.find(p=>p.id===id)||progs.list[0];progs.c
 selProg.addEventListener('change',()=>trocaProg(selProg.value));
 nomeEv.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nomeEv.blur()}});
 nomeEv.addEventListener('blur',()=>{const v=nomeEv.textContent.replace(/\s+/g,' ').trim();if(v&&v!==prog.nome){prog.nome=v;grava();listaProg()}else nomeEv.textContent=prog.nome});
-bApaga.addEventListener('click',()=>{
-  if(!bApaga.dataset.conf){bApaga.dataset.conf=1;bApaga.textContent='Confirmar: apagar "'+prog.nome+'"';bApaga.classList.add('pri');setTimeout(()=>{delete bApaga.dataset.conf;bApaga.textContent='🗑 Apagar esta';bApaga.classList.remove('pri')},5000);return}
-  delete bApaga.dataset.conf;bApaga.textContent='🗑 Apagar esta';bApaga.classList.remove('pri');
-  const nome=prog.nome;progs.list=progs.list.filter(p=>p!==prog);trocaProg(progs.list[0].id);aviso('Programação "'+nome+'" apagada',false)});
+/* 🗑 lista todas as programações com uma lixeira em cada; confirma antes de apagar */
+{const md=document.getElementById('mdDelP'),lista=document.getElementById('dpLista'),conf=document.getElementById('dpConf'),cTxt=document.getElementById('dpTxt'),err=document.getElementById('dpErr');let alvo=null;
+ function pinta(){err.textContent='';lista.innerHTML=progs.list.map(p=>'<div class="dpi"><span class="dpn"><b>'+esc(p.nome)+'</b>'+(p.data?'<small>'+dataBR(p.data)+(passou(p)?' · já passou':'')+'</small>':'')+(p.id===prog.id?'<small>aberta agora</small>':'')+'</span>'+
+   '<button type="button" class="btn lix" data-dp="'+esc(p.id)+'" aria-label="Apagar '+esc(p.nome)+'">🗑</button></div>').join('');lista.hidden=false;conf.hidden=true}
+ bApaga.addEventListener('click',()=>{pinta();abre('mdDelP')});
+ lista.addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b)return;const p=progs.list.find(x=>x.id===b.dataset.dp);if(!p)return;
+   if(progs.list.length<2){err.textContent='Precisa ficar pelo menos uma programação. Crie outra antes de apagar esta.';return}
+   alvo=p.id;cTxt.textContent='“'+p.nome+'”';lista.hidden=true;conf.hidden=false;document.getElementById('dpSim').focus()});
+ document.getElementById('dpNao').addEventListener('click',pinta);
+ document.getElementById('dpSim').addEventListener('click',()=>{const p=progs.list.find(x=>x.id===alvo);if(!p){pinta();return}
+   progs.list=progs.list.filter(x=>x!==p);trocaProg((progs.list.find(x=>x.id===progs.cur)||progs.list[0]).id);aviso('Programação "'+p.nome+'" apagada',false);pinta()});
+}
 
 /* ---------- novo horário (o antigo fica riscado) ---------- */
 let hIdx=-1;const mhIn=document.getElementById('mhIn');
@@ -736,15 +768,18 @@ mhIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();docum
 
 /* ---------- nova programação: montador ---------- */
 /* nova programação: escolher os momentos e abrir direto na tabela */
-const CATS=[['rec','Recepção'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['fim','Encerramento']];
+const CATS=[['rec','Recepção'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['prv','Prova e vídeo'],['cri','Cantinho das crianças'],['ofe','Momento de ofertório'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['fim','Encerramento']];
 const SIMPLES=['rec','louv','ora','msg','mus'];
 /* o que cada momento cria na tabela: título (com horário) e linhas embaixo (com duração e dicas do que preencher) */
 const MODS={
- rec:{t:'Recepção',tw:'Quem vai fazer',d:0,f:[]},
- louv:{t:'Louvor',tw:'Quem vai cantar',tso:'🚨 Início louvor',f:[{h:'5 min',pa:'1 · Nome da música'},{h:'5 min',pa:'2 · Nome da música'}]},
- ora:{t:'Momento de oração',f:[{h:'5 min',pa:'Motivo da oração',pw:'Quem vai fazer',so:'🚨 Fundo oração'}]},
- msg:{t:'Mensagem',f:[{h:'40 min',pa:'Tema da mensagem',pw:'Pregador',so:'🚨 Microfone / slide'}]},
- mus:{t:'Música especial',f:[{h:'5 min',pa:'Nome da música',pw:'Quem vai cantar',so:'🚨 Música especial'}]},
+ rec:{t:'Recepção',tw:'Quem vai fazer',d:10,f:[]},
+ louv:{t:'Louvor',tw:'Quem vai cantar',tso:'🚨 Início louvor',f:[{h:'5 min',pa:'↑ Música'},{h:'5 min',pa:'↑ Música'}]},
+ ora:{t:'Momento de oração',tw:'Quem vai fazer',tso:'🚨 Fundo oração',d:5,f:[]},
+ msg:{t:'Mensagem',tw:'Pregador',tso:'🚨 Microfone / slide',d:40,f:[]},
+ mus:{t:'Música especial',tw:'Quem vai cantar',tso:'🚨 Música especial',d:5,f:[]},
+ prv:{t:'Prova e vídeo',tw:'Quem vai fazer',tso:'🚨 Vídeo: ',tpso:'Qual vídeo',d:5,f:[]},
+ cri:{t:'Cantinho das crianças',tw:'Quem vai fazer',tpso:'Música / fundo',d:10,f:[]},
+ ofe:{t:'Momento de ofertório · Oferta e dízimo',tw:'Quem vai fazer',tso:'♪ Música: ',tpso:'Música do ofertório',d:5,f:[]},
  sor:{t:'Sorteio',f:[{h:'5 min',pa:'Nome do sorteio',pw:'Quem vai fazer',so:'🚨 Fundo sorteio · ♪ ',pso:'Música'}]},
  peca:{t:'Peça',f:[{h:'15 min',pa:'Nome da peça',pw:'Quem vai fazer',pso:'Vai ter fundo? Qual?'},{a:'Participantes',pw:'Quem está participando'},{pa:'Preparação: o que precisa preparar antes'}]},
  din:{t:'Dinâmica',f:[{h:'10 min',pa:'Nome da dinâmica',pw:'Quem vai fazer',so:'♪ ',pso:'Música'}]},
@@ -768,7 +803,7 @@ document.getElementById('nvCont').addEventListener('click',()=>{
   const cont={};lista.forEach(c=>cont[c]=(cont[c]||0)+1);const num={};
   let m=ini();const rs=[];
   lista.forEach(c=>{const M=MODS[c];num[c]=(num[c]||0)+1;
-    rs.push({c,s:true,h:fmt(m),a:M.t+(cont[c]>1?' '+num[c]:''),w:'',so:M.tso||'',ok:false,ph:{w:M.tw||''}});
+    rs.push({c,s:true,h:fmt(m),a:M.t+(cont[c]>1?' '+num[c]:''),w:'',so:M.tso||'',ok:false,ph:{w:M.tw||'',so:M.tpso||''}});if(!M.f.length)m+=M.d||0;
     M.f.forEach(l=>{rs.push({c,s:false,h:l.h||'',a:l.a||'',w:'',so:l.so||'',ok:false,ph:{a:l.pa||'',w:l.pw||'',so:l.pso||''}});const d=dur(l.h||'');if(d)m+=d});
   });
   const dt=document.getElementById('nvData').value;const p={id:'p'+Date.now().toString(36),nome,rows:rs};if(/^\d{4}-\d{2}-\d{2}$/.test(dt))p.data=dt;
@@ -845,14 +880,13 @@ gerApaga.addEventListener('click',()=>{if(!gerSel.size)return;
  function abreAdd(){const ts=titulos();
    onde.innerHTML='<option value="-1">No fim da programação</option>'+ts.map(i=>'<option value="'+i+'">Depois de: '+esc((sem(rows[i].h)?sem(rows[i].h)+' · ':'')+(sem(rows[i].a)||'momento'))+'</option>').join('');
    onde.value='-1';nomeIn.value='';adErr.textContent='';abre('mdAdd')}
- document.getElementById('addMom').addEventListener('click',abreAdd);
- cats.addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(!b)return;insere(b.dataset.ad,'')});
+  cats.addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(!b)return;insere(b.dataset.ad,'')});
  function insere(c,nome){const M=Object.assign({},MODS[c]);if(nome)M.t=nome;const depois=+onde.value;
    let pos,ini=null;
    if(depois>=0){pos=fimDe(depois);const t=hora(rows[depois].h);if(t!=null)ini=t+tamanho(depois)}
    else{pos=rows.length;const ts=titulos();if(ts.length){const u=ts[ts.length-1],t=hora(rows[u].h);if(t!=null)ini=t+tamanho(u)}}
    if(ini==null)ini=19*60;
-   const novas=[{c,s:true,h:fmt(ini),a:M.t,w:'',so:M.tso||'',ok:false,ph:{w:M.tw||''}}];let d=0;
+   const novas=[{c,s:true,h:fmt(ini),a:M.t,w:'',so:M.tso||'',ok:false,ph:{w:M.tw||'',so:M.tpso||''}}];let d=M.f.length?0:(M.d||0);
    M.f.forEach(l=>{novas.push({c,s:false,h:l.h||'',a:l.a||'',w:'',so:l.so||'',ok:false,ph:{a:l.pa||'',w:l.pw||'',so:l.pso||''}});d+=dur(l.h||'')||0});
    snap();rows.splice(pos,0,...novas);
    /* os momentos seguintes passam para frente pelo tempo do novo */
