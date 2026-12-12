@@ -111,7 +111,7 @@ body.selecionando #main{padding-bottom:120px}
 .adNovo{display:flex;gap:8px;margin-top:6px}.adNovo .inp{flex:1;min-width:0}
 td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
 tr.s td.e:empty::before{color:rgba(0,0,0,.48)}
-#main tr.louv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.esab:not(.s) td[data-k=a]:not(:empty)::before,#main tr.ora:not(.s) td[data-k=a]:not(:empty)::before,#main tr.msg:not(.s) td[data-k=a]:not(:empty)::before,#main tr.mus:not(.s) td[data-k=a]:not(:empty)::before,#main tr.prv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.cri:not(.s) td[data-k=a]:not(:empty)::before,#main tr.fam:not(.s) td[data-k=a]:not(:empty)::before,#main tr.ofe:not(.s) td[data-k=a]:not(:empty)::before,#main tr.anu:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
+#main tr.louv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.esab:not(.s) td[data-k=a]:not(:empty)::before,#main tr.ora:not(.s) td[data-k=a]:not(:empty)::before,#main tr.msg:not(.s) td[data-k=a]:not(:empty)::before,#main tr.mus:not(.s) td[data-k=a]:not(:empty)::before,#main tr.prv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.cri:not(.s) td[data-k=a]:not(:empty)::before,#main tr.fam:not(.s) td[data-k=a]:not(:empty)::before,#main tr.ofe:not(.s) td[data-k=a]:not(:empty)::before,#main tr.anu:not(.s) td[data-k=a]:not(:empty)::before,#main tr.tit:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
 .ac .puxa{cursor:grab;touch-action:none;font-weight:700;background:#eef0fb;border-color:#b9bfe8;color:#2a2a7a;-webkit-user-select:none;user-select:none}
@@ -143,6 +143,30 @@ td{background:var(--bg,#fff)}
 .tit{--bg:#faf1eb}.tit.s{--bg:#dc9a6e}
 [data-int=suave] .tit{--bg:#fdf8f5}[data-int=suave] .tit.s{--bg:#eeccb6}
 [data-int=forte] .tit{--bg:#f4dfd1}[data-int=forte] .tit.s{--bg:#bb835e}
+.tit.k0{--bg:#faf2ec}.tit.k0.s{--bg:#dc9a6e}
+[data-int=suave] .tit.k0{--bg:#fdfaf8}[data-int=suave] .tit.k0.s{--bg:#eeccb6}
+[data-int=forte] .tit.k0{--bg:#f6e4d8}[data-int=forte] .tit.k0.s{--bg:#bb835e}
+.tit.k1{--bg:#e8f3f3}.tit.k1.s{--bg:#4fa3a5}
+[data-int=suave] .tit.k1{--bg:#f6fafa}[data-int=suave] .tit.k1.s{--bg:#a7d1d2}
+[data-int=forte] .tit.k1{--bg:#cfe6e7}[data-int=forte] .tit.k1.s{--bg:#438b8c}
+.tit.k2{--bg:#f4f4e7}.tit.k2.s{--bg:#a9ad4a}
+[data-int=suave] .tit.k2{--bg:#fbfbf6}[data-int=suave] .tit.k2.s{--bg:#d4d6a4}
+[data-int=forte] .tit.k2{--bg:#e8e9ce}[data-int=forte] .tit.k2.s{--bg:#90933f}
+.tit.k3{--bg:#f5eef4}.tit.k3.s{--bg:#b07aa8}
+[data-int=suave] .tit.k3{--bg:#fbf8fb}[data-int=suave] .tit.k3.s{--bg:#d8bcd4}
+[data-int=forte] .tit.k3{--bg:#eadbe8}[data-int=forte] .tit.k3.s{--bg:#96688f}
+.tit.k4{--bg:#ecf1f7}.tit.k4.s{--bg:#6f93c4}
+[data-int=suave] .tit.k4{--bg:#f8fafc}[data-int=suave] .tit.k4.s{--bg:#b7c9e2}
+[data-int=forte] .tit.k4{--bg:#d8e2ef}[data-int=forte] .tit.k4.s{--bg:#5e7da7}
+.tit.k5{--bg:#f9f4e6}.tit.k5.s{--bg:#d1a83b}
+[data-int=suave] .tit.k5{--bg:#fdfbf5}[data-int=suave] .tit.k5.s{--bg:#e8d49d}
+[data-int=forte] .tit.k5{--bg:#f3e8ca}[data-int=forte] .tit.k5.s{--bg:#b28f32}
+.tit.k6{--bg:#f8ecec}.tit.k6.s{--bg:#c96b6b}
+[data-int=suave] .tit.k6{--bg:#fcf8f8}[data-int=suave] .tit.k6.s{--bg:#e4b5b5}
+[data-int=forte] .tit.k6{--bg:#f0d7d7}[data-int=forte] .tit.k6.s{--bg:#ab5b5b}
+.tit.k7{--bg:#eef5f0}.tit.k7.s{--bg:#7fb08a}
+[data-int=suave] .tit.k7{--bg:#f9fbf9}[data-int=suave] .tit.k7.s{--bg:#bfd8c4}
+[data-int=forte] .tit.k7{--bg:#dceadf}[data-int=forte] .tit.k7.s{--bg:#6c9675}
 .msg{--bg:#fbf7f2}.msg.s{--bg:#e2c9a0}
 [data-int=suave] .msg{--bg:#fdfbf8}[data-int=suave] .msg.s{--bg:#f0e4d0}
 [data-int=forte] .msg{--bg:#f6eee1}[data-int=forte] .msg.s{--bg:#c0ab88}
@@ -616,8 +640,17 @@ function cel(k,v,ph,cls,r){
   if(k==='h'&&!edit&&r&&(r.s||hora(r.h)!=null||r.nh!=null))return '<td class="e h th" data-k="h" tabindex="0" role="button" aria-label="Horário '+esc(sem(r.h)||'sem horário')+'. Toque para colocar um novo">'+v+'</td>';
   return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="true" spellcheck="false" enterkeyhint="next">'+v+'</td>'}
 const linha=i=>tb.querySelector('tr[data-i="'+i+'"]');
-function draw(){rows.forEach(r=>{if(r.c==='esc')r.c='esab'});/* nome antigo da Escola Sabatina */P=plano();
-  tb.innerHTML=rows.map((r,i)=>'<tr class="'+r.c+(r.s?' s':'')+(r.ok?' done':'')+'" data-i="'+i+'">'+
+/* cada título novo ganha uma cor própria; todo título (menos a Recepção) tem a linha de baixo com ↑ */
+function corLivre(){const usa=new Set(rows.filter(r=>r.s&&r.c==='tit'&&r.k!=null).map(r=>r.k));for(let k=0;k<8;k++)if(!usa.has(k))return k;return rows.filter(r=>r.s&&r.c==='tit').length%8}
+function filhoPadrao(c,k){const o={c,s:false,h:'',a:'',w:'',so:'',ok:false,ph:{a:'↑ O que vai acontecer',w:'Quem vai fazer',so:'Sonoplastia'}};if(k!=null)o.k=k;return o}
+function arrumaTit(){let k=null;
+  for(let i=0;i<rows.length;i++){const r=rows[i];
+    if(r.s){if(r.c==='tit'){if(r.k==null)r.k=corLivre();k=r.k}else{delete r.k;k=null}
+      if(r.c!=='rec'&&(i+1>=rows.length||rows[i+1].s))rows.splice(i+1,0,filhoPadrao(r.c,k))}
+    else if(r.c==='tit'){if(k!=null)r.k=k;else if(r.k==null)r.k=0}
+    else delete r.k}}
+function draw(){rows.forEach(r=>{if(r.c==='esc')r.c='esab'});arrumaTit();/* nome antigo da Escola Sabatina */P=plano();
+  tb.innerHTML=rows.map((r,i)=>'<tr class="'+r.c+(r.k!=null?' k'+r.k:'')+(r.s?' s':'')+(r.ok?' done':'')+'" data-i="'+i+'">'+
     '<td class="ck"><input type="checkbox" aria-label="Feito, linha '+(i+1)+'"'+(r.ok?' checked':'')+'></td>'+
     cel('h',celH(r,i),edit?'hora':'','h',r)+cel('a',r.a,edit?'atividade':ph(r,'a'))+cel('w',r.w,edit?'responsáveis':ph(r,'w'))+cel('so',r.so,edit?'sonoplastia':ph(r,'so'))+
     '<td class="ac"><div class="grp">'+
@@ -845,7 +878,7 @@ const MODS={
  peca:{t:'Peça',f:[{h:'15 min',pa:'Nome da peça',pw:'Quem vai fazer',pso:'Vai ter fundo? Qual?'},{a:'Participantes',pw:'Quem está participando'},{pa:'Preparação: o que precisa preparar antes'}]},
  din:{t:'Dinâmica',f:[{h:'10 min',pa:'Nome da dinâmica',pw:'Quem vai fazer',so:'♪ ',pso:'Música'}]},
  anu:{t:'Anúncios',tw:'Quem vai dar os anúncios',tso:'🚨 Microfone',d:5,f:[]},
- tit:{t:'',tw:'Quem vai fazer',f:[{h:'5 min',pa:'O que vai acontecer',pw:'Quem vai fazer',pso:'Sonoplastia'}]},
+ tit:{t:'',tw:'Quem vai fazer',f:[{h:'5 min',pa:'↑ O que vai acontecer',pw:'Quem vai fazer',pso:'Sonoplastia'}]},
  fim:{t:'Encerramento',f:[{h:'10 min',pa:'Apelo / oração final',pw:'Quem vai fazer',so:'♪ ',pso:'Nome da música'}]}};
 /* todo título forte de uma linha ganha um quadradinho preso embaixo: tempo, quem vai fazer e o que o sonoplasta faz */
 [['ora','Motivo da oração'],['msg','Tema da mensagem'],['mus','Nome da música'],['prv','Tema / vídeo'],['cri','História / atividade'],['fam','Tema'],['ofe','Texto / apelo'],['anu','Avisos']].forEach(([c,det])=>{const M=MODS[c];if(M.f.length)return;
@@ -960,10 +993,10 @@ gerApaga.addEventListener('click',()=>{if(!gerSel.size)return;
    if(depois>=0){pos=fimDe(depois);const t=hora(rows[depois].h);if(t!=null)ini=t+tamanho(depois)}
    else{pos=rows.length;const ts=titulos();if(ts.length){const u=ts[ts.length-1],t=hora(rows[u].h);if(t!=null)ini=t+tamanho(u)}}
    if(ini==null)ini=19*60;
-   const novas=[{c,s:true,h:fmt(ini),a:M.t,w:'',so:M.tso||'',ok:false,ph:{w:M.tw||'',so:M.tpso||''}}];let d=0;
+   const kk=c==='tit'?corLivre():null;const novas=[{c,s:true,h:fmt(ini),a:M.t,w:'',so:M.tso||'',ok:false,ph:{w:M.tw||'',so:M.tpso||''}}];let d=0;
    M.f.forEach(l=>{novas.push({c,s:false,h:l.h||'',a:l.a||'',w:'',so:l.so||'',ok:false,ph:{a:l.pa||'',w:l.pw||'',so:l.pso||''}});d+=dur(l.h||'')||0});
    if(!d)d=M.d||0;
-   snap();rows.splice(pos,0,...novas);
+   if(kk!=null)novas.forEach(o=>o.k=kk);snap();rows.splice(pos,0,...novas);
    /* os momentos seguintes passam para frente pelo tempo do novo */
    if(d)for(let j=pos+novas.length;j<rows.length;j++){const r=rows[j];if(r.s){const h=hora(r.h);if(h!=null)r.h=fmt(h+d)}}
    salva();draw();fecha();
@@ -1072,7 +1105,7 @@ document.getElementById('pAgora').addEventListener('click',()=>{fecha();
   try{window.print()}catch(e){}});
 function arquivo(){
   const css=document.querySelector('style').textContent;
-  const tr=rows.map(r=>'<tr class="'+r.c+(r.s?' s':'')+'"><td class="ck"><input type="checkbox" aria-label="Feito"'+(r.ok?' checked':'')+'></td><td class="h">'+r.h+'</td><td>'+r.a+'</td><td>'+r.w+'</td><td>'+r.so+'</td></tr>').join('');
+  const tr=rows.map(r=>'<tr class="'+r.c+(r.k!=null?' k'+r.k:'')+(r.s?' s':'')+'"><td class="ck"><input type="checkbox" aria-label="Feito"'+(r.ok?' checked':'')+'></td><td class="h">'+r.h+'</td><td>'+r.a+'</td><td>'+r.w+'</td><td>'+r.so+'</td></tr>').join('');
   const R0=document.documentElement;return '<!DOCTYPE html><html lang="pt-BR" data-int="'+esc(R0.dataset.int||'normal')+'" style="'+esc(R0.getAttribute('style')||'')+'"><head><link rel="stylesheet" href="'+esc(document.querySelector('link[rel=stylesheet]').href)+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(prog.nome)+' – Programação</title>'+
     '<style>'+css+' .wrap{padding:12px} table{min-width:0} @media print{.wrap{padding:0}}</style></head><body><div class="wrap"><div class="scroll"><table>'+
     '<colgroup><col style="width:34px"><col style="width:82px"><col><col style="width:30%"><col style="width:22%"></colgroup>'+
