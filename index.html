@@ -109,7 +109,7 @@ body.selecionando #main{padding-bottom:120px}
 #adCats{margin-top:8px}
 .adNovo{display:flex;gap:8px;margin-top:6px}.adNovo .inp{flex:1;min-width:0}
 td.e:empty::before{content:attr(data-ph);color:#9aa0a6;font-weight:400}
-#main tr.louv:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
+#main tr.louv:not(.s) td[data-k=a]:not(:empty)::before,#main tr.esc:not(.s) td[data-k=a]:not(:empty)::before{content:"↑ ";color:#2f78c4;font-weight:700}
 .ac .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .ac select{font:inherit;font-size:13px;height:32px;border:1px solid #c7c7c7;border-radius:6px;background:#fff;padding:0 4px;max-width:104px}
 .ac label{display:inline-flex;align-items:center;gap:3px;font-size:12px;cursor:pointer}
@@ -134,6 +134,7 @@ td{background:var(--bg,#fff)}
 .din{--bg:#effafb}.din.s{--bg:#c6eef0}
 .anu{--bg:#f5f9ea}.anu.s{--bg:#d9ebab}
 .tit{--bg:#f6f6f6}.tit.s{--bg:#dcdcdc}
+.esc{--bg:#f1f3ff}.esc.s{--bg:#c7cdf8}
 .prv{--bg:#fff3ee}.prv.s{--bg:#f9c9b3}
 .cri{--bg:#fef6fb}.cri.s{--bg:#f6c6e4}
 .ofe{--bg:#f2fbf6}.ofe.s{--bg:#a9e3c2}
@@ -147,6 +148,7 @@ td{background:var(--bg,#fff)}
 [data-int=suave] .din{--bg:#f8fdfd}[data-int=suave] .din.s{--bg:#e0f6f7}
 [data-int=suave] .anu{--bg:#fafcf3}[data-int=suave] .anu.s{--bg:#eaf4cf}
 [data-int=suave] .tit{--bg:#fafafa}[data-int=suave] .tit.s{--bg:#ececec}
+[data-int=suave] .esc{--bg:#f8f9ff}[data-int=suave] .esc.s{--bg:#e2e6fc}
 [data-int=suave] .prv{--bg:#fff9f6}[data-int=suave] .prv.s{--bg:#fce1d4}
 [data-int=suave] .cri{--bg:#fffafd}[data-int=suave] .cri.s{--bg:#fbe0f1}
 [data-int=suave] .ofe{--bg:#f8fdfa}[data-int=suave] .ofe.s{--bg:#d2f1df}
@@ -160,6 +162,7 @@ td{background:var(--bg,#fff)}
 [data-int=forte] .din{--bg:#d7f3f5}[data-int=forte] .din.s{--bg:#8fdde2}
 [data-int=forte] .anu{--bg:#e8f2c9}[data-int=forte] .anu.s{--bg:#bcd96f}
 [data-int=forte] .tit{--bg:#ececec}[data-int=forte] .tit.s{--bg:#bdbdbd}
+[data-int=forte] .esc{--bg:#dfe3fd}[data-int=forte] .esc.s{--bg:#9ea8f0}
 [data-int=forte] .prv{--bg:#fde3d6}[data-int=forte] .prv.s{--bg:#f3a07a}
 [data-int=forte] .cri{--bg:#fbe3f2}[data-int=forte] .cri.s{--bg:#ec95cc}
 [data-int=forte] .ofe{--bg:#d9f4e4}[data-int=forte] .ofe.s{--bg:#6fd09a}
@@ -539,7 +542,7 @@ const R=[
  ['fim',1,'22h10','Apelo e Oração final','Pr. Clebson','🚨 Microfone'],
  ['fim',1,'22h20','Não tardará','Sonoplastia','🚨 Soltar logo após o amém.']
 ];
-const TIPOS=[['rec','Recepção'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
+const TIPOS=[['rec','Recepção'],['esc','Escola Sabatina'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
 const ORIG=R.map(r=>({c:r[0],s:!!r[1],h:r[2],a:r[3],w:r[4],so:r[5],ok:false}));
 const PKEY='liturgia-programas';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -768,11 +771,12 @@ mhIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();docum
 
 /* ---------- nova programação: montador ---------- */
 /* nova programação: escolher os momentos e abrir direto na tabela */
-const CATS=[['rec','Recepção'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Momento de ofertório'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['fim','Encerramento']];
+const CATS=[['rec','Recepção'],['esc','Escola Sabatina'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Momento de ofertório'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['fim','Encerramento']];
 const SIMPLES=['rec','louv','ora','msg','mus'];
 /* o que cada momento cria na tabela: título (com horário) e linhas embaixo (com duração e dicas do que preencher) */
 const MODS={
  rec:{t:'Recepção',tw:'Quem vai fazer',d:10,f:[]},
+ esc:{t:'Escola Sabatina',tw:'Quem vai dirigir',d:60,f:[{a:'Começo',pw:'Quem vai fazer',pso:'Sonoplastia'},{a:'Final',pw:'Quem vai fazer',pso:'Sonoplastia'}]},
  louv:{t:'Louvor',tw:'Quem vai cantar',tso:'🚨 Início louvor',f:[{h:'5 min',pa:'↑ Música'},{h:'5 min',pa:'↑ Música'}]},
  ora:{t:'Momento de oração',tw:'Quem vai fazer',tso:'🚨 Fundo oração',d:5,f:[]},
  msg:{t:'Mensagem',tw:'Pregador',tso:'🚨 Microfone / slide',d:40,f:[]},
@@ -803,8 +807,8 @@ document.getElementById('nvCont').addEventListener('click',()=>{
   const cont={};lista.forEach(c=>cont[c]=(cont[c]||0)+1);const num={};
   let m=ini();const rs=[];
   lista.forEach(c=>{const M=MODS[c];num[c]=(num[c]||0)+1;
-    rs.push({c,s:true,h:fmt(m),a:M.t+(cont[c]>1?' '+num[c]:''),w:'',so:M.tso||'',ok:false,ph:{w:M.tw||'',so:M.tpso||''}});if(!M.f.length)m+=M.d||0;
-    M.f.forEach(l=>{rs.push({c,s:false,h:l.h||'',a:l.a||'',w:'',so:l.so||'',ok:false,ph:{a:l.pa||'',w:l.pw||'',so:l.pso||''}});const d=dur(l.h||'');if(d)m+=d});
+    rs.push({c,s:true,h:fmt(m),a:M.t+(cont[c]>1?' '+num[c]:''),w:'',so:M.tso||'',ok:false,ph:{w:M.tw||'',so:M.tpso||''}});
+    let dd=0;M.f.forEach(l=>{rs.push({c,s:false,h:l.h||'',a:l.a||'',w:'',so:l.so||'',ok:false,ph:{a:l.pa||'',w:l.pw||'',so:l.pso||''}});dd+=dur(l.h||'')||0});m+=dd||M.d||0;
   });
   const dt=document.getElementById('nvData').value;const p={id:'p'+Date.now().toString(36),nome,rows:rs};if(/^\d{4}-\d{2}-\d{2}$/.test(dt))p.data=dt;
   progs.list.push(p);trocaProg(p.id);fecha();aviso('Programação "'+nome+'" criada: toque nos quadrados para preencher',false)});
@@ -886,8 +890,9 @@ gerApaga.addEventListener('click',()=>{if(!gerSel.size)return;
    if(depois>=0){pos=fimDe(depois);const t=hora(rows[depois].h);if(t!=null)ini=t+tamanho(depois)}
    else{pos=rows.length;const ts=titulos();if(ts.length){const u=ts[ts.length-1],t=hora(rows[u].h);if(t!=null)ini=t+tamanho(u)}}
    if(ini==null)ini=19*60;
-   const novas=[{c,s:true,h:fmt(ini),a:M.t,w:'',so:M.tso||'',ok:false,ph:{w:M.tw||'',so:M.tpso||''}}];let d=M.f.length?0:(M.d||0);
+   const novas=[{c,s:true,h:fmt(ini),a:M.t,w:'',so:M.tso||'',ok:false,ph:{w:M.tw||'',so:M.tpso||''}}];let d=0;
    M.f.forEach(l=>{novas.push({c,s:false,h:l.h||'',a:l.a||'',w:'',so:l.so||'',ok:false,ph:{a:l.pa||'',w:l.pw||'',so:l.pso||''}});d+=dur(l.h||'')||0});
+   if(!d)d=M.d||0;
    snap();rows.splice(pos,0,...novas);
    /* os momentos seguintes passam para frente pelo tempo do novo */
    if(d)for(let j=pos+novas.length;j<rows.length;j++){const r=rows[j];if(r.s){const h=hora(r.h);if(h!=null)r.h=fmt(h+d)}}
