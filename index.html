@@ -202,13 +202,6 @@ table.ex td,table.ex th{font-size:13px;padding:4px 6px}
 .sw button[aria-pressed=true]{border-color:var(--t2);box-shadow:0 0 0 2px var(--t2)}
 .sw button:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
 .prev{margin-top:14px;border:1px solid #d0d7e2;border-radius:8px;overflow:hidden}
-.login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6;font-size:14px}
-.login.ok{border-color:#9bd3ae;background:#ecf8f0}
-.login span{flex:1 1 200px}
-body.so-ver #novaProg,body.so-ver #apagaProg,body.so-ver #addTit,body.so-ver #gerProg,body.so-ver #editar,body.so-ver #desfazer,body.so-ver #limpar,body.so-ver #restaurar,body.so-ver tr.addm,body.so-ver .maism{display:none!important}
-body.so-ver td.e:empty::before{content:none}
-body.so-ver td.th{cursor:default}
-@media print{.login{display:none!important}}
 .progbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px;border:1px solid #d0d7e2;border-radius:10px;background:#f7f8fb}
 .progbar label{font-weight:700;font-size:13px;color:#444}
 .progbar select{flex:1 1 200px;font:inherit;font-size:15px;min-height:40px;border:1px solid #c7c7c7;border-radius:8px;background:#fff;padding:0 8px}
@@ -314,11 +307,6 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
 </head>
 <body>
 <div class="wrap">
-  <div class="login" id="loginBar" role="status">
-    <span id="loginTxt">🔒 Só visualização. Para mudar a programação, entre com o Google.</span>
-    <button class="btn pri" id="btnEntrar" type="button">Entrar com Google</button>
-    <button class="btn" id="btnSair" type="button" hidden>Sair</button>
-  </div>
   <div class="progbar">
     <label for="selProg">Programação</label>
     <select id="selProg"></select>
@@ -580,8 +568,6 @@ if(!progs||!Array.isArray(progs.list)||!progs.list.length){let r0=clone(ORIG);
   progs={cur:'vigilia',list:[{id:'vigilia',nome:'VIGÍLIA JOVEM',rows:r0}]}}
 let prog=progs.list.find(p=>p.id===progs.cur)||progs.list[0];
 let rows=prog.rows,edit=false,hist=[];
-let eu=null;/* quem entrou com Google e pode editar; sem login a página fica só para ver */
-const EDITORES_H=['c406a519b4913bad446492f881023076e31a25a1185eb7950b167f5e608e7ccc'];/* código (SHA-256) do e-mail de quem pode editar; o banco confere o e-mail de verdade */
 const tb=document.getElementById('tb'),cont=document.getElementById('cont'),bEd=document.getElementById('editar'),
       bUndo=document.getElementById('desfazer'),bRest=document.getElementById('restaurar'),toast=document.getElementById('toast');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -626,11 +612,11 @@ function opts(c){return TIPOS.map(([v,t])=>'<option value="'+v+'"'+(v===c?' sele
 const ph=(r,k)=>r.ph&&r.ph[k]?esc(r.ph[k]):'';
 function cel(k,v,ph,cls,r){
   if(k==='h'&&!edit&&r&&(r.s||hora(r.h)!=null||r.nh!=null))return '<td class="e h th" data-k="h" tabindex="0" role="button" aria-label="Horário '+esc(sem(r.h)||'sem horário')+'. Toque para colocar um novo">'+v+'</td>';
-  return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="'+(eu?'true':'false')+'" spellcheck="false" enterkeyhint="next">'+v+'</td>'}
+  return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="true" spellcheck="false" enterkeyhint="next">'+v+'</td>'}
 const linha=i=>tb.querySelector('tr[data-i="'+i+'"]');
 function draw(){rows.forEach(r=>{if(r.c==='esc')r.c='esab'});/* nome antigo da Escola Sabatina */P=plano();
   tb.innerHTML=rows.map((r,i)=>'<tr class="'+r.c+(r.s?' s':'')+(r.ok?' done':'')+'" data-i="'+i+'">'+
-    '<td class="ck"><input type="checkbox" aria-label="Feito, linha '+(i+1)+'"'+(r.ok?' checked':'')+(eu?'':' disabled')+'></td>'+
+    '<td class="ck"><input type="checkbox" aria-label="Feito, linha '+(i+1)+'"'+(r.ok?' checked':'')+'></td>'+
     cel('h',celH(r,i),edit?'hora':'','h',r)+cel('a',r.a,edit?'atividade':ph(r,'a'))+cel('w',r.w,edit?'responsáveis':ph(r,'w'))+cel('so',r.so,edit?'sonoplastia':ph(r,'so'))+
     '<td class="ac"><div class="grp">'+
       '<select aria-label="Cor da linha '+(i+1)+'">'+opts(r.c)+'</select>'+
@@ -753,7 +739,7 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
  /* segurar o título: pergunta se quer selecionar e mostra as setas para levar o momento */
  const mdSel=document.getElementById('mdSel'),bar=document.getElementById('barMov');let selR=null,abriuEm=0;
  window.addEventListener('click',e=>{if(e.target===mdSel&&Date.now()-abriuEm<800)e.stopPropagation()},true);
- function perguntaSel(i){if(!eu){pedeLogin();return}document.getElementById('slTxt').textContent='“'+(sem(rows[i].a)||'Momento')+'”'+(sem(rows[i].h)?' às '+sem(rows[i].h):'');
+ function perguntaSel(i){document.getElementById('slTxt').textContent='“'+(sem(rows[i].a)||'Momento')+'”'+(sem(rows[i].h)?' às '+sem(rows[i].h):'');
    selR=rows[i];abriuEm=Date.now();abre('mdSel')}
  const idxSel=()=>rows.indexOf(selR);
  function pinta(){tb.querySelectorAll('.selm').forEach(x=>x.classList.remove('selm'));const i=idxSel();if(i<0){paraSel();return}
@@ -826,7 +812,7 @@ nomeEv.addEventListener('blur',()=>{const v=nomeEv.textContent.replace(/\s+/g,' 
 let hIdx=-1;const mhIn=document.getElementById('mhIn');
 const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const agora=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-function abreHora(i){if(!eu){pedeLogin();return}hIdx=i;const r=rows[i],h=hora(r.h);
+function abreHora(i){hIdx=i;const r=rows[i],h=hora(r.h);
   document.getElementById('mhInfo').innerHTML='<b>'+(sem(r.a)?esc(sem(r.a)):'Momento')+'</b> · previsto para <b>'+(h!=null?fmt(h):'—')+'</b>'+(r.nh!=null?' · novo: <b>'+fmt(r.nh)+'</b>':'');
   mhIn.value=hhmm(r.nh!=null?r.nh:(h!=null?(P.atraso&&i>P.k?h+P.atraso:h):agora()));
   document.getElementById('mhTirar').hidden=r.nh==null;abre('mdHora');setTimeout(()=>mhIn.focus(),30)}
@@ -921,7 +907,7 @@ gerApaga.addEventListener('click',()=>{if(!gerSel.size)return;
 {const LIM=90;let sw=null,engole=false;
  const fundo=document.createElement('div');fundo.id='swFundo';fundo.hidden=true;fundo.innerHTML='<span>🗑 Excluir</span><span>Excluir 🗑</span>';document.body.appendChild(fundo);
  const volta=tr=>{tr.style.transition='transform .18s';tr.style.transform='';setTimeout(()=>{tr.classList.remove('swp');tr.style.transition=''},200);fundo.hidden=true};
- tb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||edit||!eu)return;const tr=e.target.closest('tr[data-i]');if(!tr||e.target.closest('.ck,.ac,button'))return;
+ tb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||edit)return;const tr=e.target.closest('tr[data-i]');if(!tr||e.target.closest('.ck,.ac,button'))return;
    sw={tr,i:+tr.dataset.i,x:e.clientX,y:e.clientY,dx:0,on:false}});
  document.addEventListener('pointermove',e=>{if(!sw)return;if(document.body.classList.contains('arrastando')){sw=null;return}
    const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
@@ -1018,9 +1004,9 @@ function usa(lst){/* troca a lista local pela juntada, sem mexer no que está ab
 async function le(){const r=await fetch(FB_URL,{cache:'no-store'});if(r.status===404)return {lst:null,ts:0};if(!r.ok)throw 0;
   const f=(await r.json()).fields||{};let lst=null;try{lst=JSON.parse(f.dados&&f.dados.stringValue)}catch(e){}
   return {lst:Array.isArray(lst)?lst:null,ts:+(f.atualizado&&f.atualizado.integerValue)||0}}
-async function enviar(){if(!eu)return;if(enviando){deNovo=true;return}enviando=true;
+async function enviar(){if(enviando){deNovo=true;return}enviando=true;
   try{const {lst}=await le();const final=lst?junta(lst):progs.list;const ts=Date.now();
-    const tk=await eu.getIdToken();const r=await fetch(FB_URL,{method:'PATCH',headers:{'content-type':'application/json','authorization':'Bearer '+tk},body:JSON.stringify({fields:{dados:{stringValue:txt(final)},atualizado:{integerValue:String(ts)}}})});
+    const r=await fetch(FB_URL,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{dados:{stringValue:txt(final)},atualizado:{integerValue:String(ts)}}})});
     if(!r.ok)throw 0;setCloud(true);versao=ts;base=mapa(final);if(!ocupado())usa(final)}
   catch(e){setCloud(false)}
   finally{enviando=false;if(deNovo){deNovo=false;enviar()}}}
@@ -1028,47 +1014,24 @@ const gravaLocal=grava;
 grava=function(){gravaLocal();clearTimeout(esperaT);esperaT=setTimeout(()=>{esperaT=0;enviar()},400)};
 function ocupado(){const a=document.activeElement;return (a&&a.isContentEditable)||document.body.classList.contains('arrastando')||[...document.querySelectorAll('.md')].some(m=>!m.hidden)}
 function recebe(lst,ts){if(!lst||ts<=versao||enviando||esperaT||ocupado())return;
-  if(eu&&mudouAqui()){enviar();return}/* tem mudança daqui ainda não enviada: junta e envia */
+  if(mudouAqui()){enviar();return}/* tem mudança daqui ainda não enviada: junta e envia */
   versao=ts;base=mapa(lst);usa(lst)}
 async function puxa(){if(enviando||document.hidden)return;
   try{const {lst,ts}=await le();setCloud(true);
-    if(!lst){if(!base&&eu)enviar();return}
+    if(!lst){if(!base)enviar();return}
     if(!base){/* primeira vez: junta as programações que só existem neste aparelho */
-      const j=eu?junta(lst):lst;versao=ts;base=mapa(lst);if(txt(j)!==txt(lst)){usa(j);enviar()}else usa(lst);return}
+      const j=junta(lst);versao=ts;base=mapa(lst);if(txt(j)!==txt(lst)){usa(j);enviar()}else usa(lst);return}
     recebe(lst,ts)}catch(e){setCloud(false)}}
 /* escuta ao vivo pelo SDK do Firebase; se não carregar, fica só a consulta a cada 3 s */
-const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
-let fbAppP=null;const fbApp=()=>fbAppP||(fbAppP=import(FB_SDK+'firebase-app.js').then(({initializeApp})=>initializeApp({apiKey:FB_KEY,authDomain:'liturgia-igreja.firebaseapp.com',projectId:FB_PROJ,appId:'1:955193702966:web:633e599a828ea8dc03b697'},'liturgia')));
 async function escuta(){
-  try{const b=FB_SDK;
+  try{const V='10.12.2',b='https://www.gstatic.com/firebasejs/'+V+'/';
+    const {initializeApp}=await import(b+'firebase-app.js');
     const {initializeFirestore,doc,onSnapshot}=await import(b+'firebase-firestore.js');
-    const app=await fbApp();
+    const app=initializeApp({apiKey:FB_KEY,authDomain:'liturgia-igreja.firebaseapp.com',projectId:FB_PROJ,appId:'1:955193702966:web:633e599a828ea8dc03b697'},'liturgia');
     const db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
     onSnapshot(doc(db,'liturgia','programas'),s=>{ouvindo=true;const d=s.data();if(!d||!base)return;let l=null;try{l=JSON.parse(d.dados)}catch(e){}if(Array.isArray(l))recebe(l,+d.atualizado||0)},()=>{ouvindo=false})
   }catch(e){ouvindo=false}}
 puxa().then(escuta);
-/* ---------- login com Google: todos veem, só quem entrou (e está na lista) edita ---------- */
-const loginBar=document.getElementById('loginBar'),loginTxt=document.getElementById('loginTxt'),btnEntrar=document.getElementById('btnEntrar'),btnSair=document.getElementById('btnSair');
-let fbAuth=null,fbA=null;
-async function hashEmail(e){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e.trim().toLowerCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(_){return ''}}
-async function aplicaLogin(u){const ok=!!(u&&u.email&&u.emailVerified!==false&&EDITORES_H.includes(await hashEmail(u.email)));const antes=!!eu;eu=ok?u:null;
-  document.body.classList.toggle('so-ver',!ok);nomeEv.setAttribute('contenteditable',ok?'true':'false');
-  if(!ok&&edit)bEd.click();
-  loginBar.classList.toggle('ok',ok);btnEntrar.hidden=!!u;btnSair.hidden=!u;
-  loginTxt.textContent=ok?'✓ Editando como '+u.email:u?'⚠ '+u.email+' não tem permissão para editar. Só visualização.':'🔒 Só visualização. Para mudar a programação, entre com o Google.';
-  if(antes!==ok){draw();if(ok)enviar()}}
-function pedeLogin(){aviso('Entre com o Google para editar',false);loginBar.scrollIntoView({block:'nearest',behavior:'smooth'})}
-document.body.classList.add('so-ver');
-(async()=>{try{fbA=await import(FB_SDK+'firebase-auth.js');fbAuth=fbA.getAuth(await fbApp());
-    fbA.onAuthStateChanged(fbAuth,aplicaLogin);fbA.getRedirectResult(fbAuth).catch(()=>{})}
-  catch(e){loginTxt.textContent='🔒 Só visualização (não foi possível carregar o login agora).'}})();
-btnEntrar.addEventListener('click',async()=>{if(!fbAuth){aviso('O login ainda está carregando, tente de novo.',false);return}
-  const pr=new fbA.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-  try{await fbA.signInWithPopup(fbAuth,pr)}
-  catch(e){const c=e&&e.code||'';
-    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await fbA.signInWithRedirect(fbAuth,pr)}catch(_){aviso('Não deu para entrar agora.',false)}}
-    else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')aviso('Não deu para entrar: '+(c||'erro'),false)}});
-btnSair.addEventListener('click',()=>{if(fbAuth)fbA.signOut(fbAuth)});
 setInterval(()=>{if(!ouvindo||Date.now()-(puxa.t||0)>20000){puxa.t=Date.now();puxa()}},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxa()});
 /* se alguém mexeu enquanto você digitava, aplica ao terminar */

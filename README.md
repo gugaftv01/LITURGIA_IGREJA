@@ -24,11 +24,11 @@ Site: https://gugaftv01.github.io/LITURGIA_IGREJA/
 
 ## Banco de dados
 
-As programações ficam no Firebase Firestore, no projeto próprio `liturgia-igreja` (separado do DINAMICA_IGREJA), no documento `liturgia/programas`, com os campos `dados` (texto JSON com a lista de programações) e `atualizado` (número). Todos que abrem o link **veem** as mesmas programações, ao vivo. Só quem **entra com o Google** e está na lista de editores pode **mudar**: sem login a página fica só para visualização (o botão "Entrar com Google" fica no topo).
+As programações ficam no Firebase Firestore, no projeto próprio `liturgia-igreja` (separado do DINAMICA_IGREJA), no documento `liturgia/programas`, com os campos `dados` (texto JSON com a lista de programações) e `atualizado` (número). Todos que abrem o link veem e editam as mesmas programações, ao vivo.
 
-Sem conexão, as mudanças de quem está logado ficam salvas no aparelho e são enviadas quando a conexão volta. Antes de enviar, a página junta com o que está no banco: cada programação fica com a versão de quem mexeu nela.
+Sem conexão, tudo continua salvo no aparelho e é enviado quando a conexão volta. Antes de enviar, a página junta com o que está no banco: cada programação fica com a versão de quem mexeu nela.
 
-Regras do Firestore do projeto (o e-mail do editor fica só nas regras do Firebase, não na página):
+Regras do Firestore do projeto:
 
 ```
 rules_version = '2';
@@ -36,19 +36,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /liturgia/{doc} {
       allow read: if true;
-      allow create, update: if doc == 'programas'
-        && request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in [/* e-mail(s) dos editores */]
+      allow write: if doc == 'programas'
         && request.resource.data.keys().hasOnly(['dados', 'atualizado'])
         && request.resource.data.dados is string
         && request.resource.data.dados.size() < 900000
-        && request.resource.data.atualizado is int
-        && request.resource.data.atualizado < request.time.toMillis() + 600000;
-      allow delete: if false;
+        && request.resource.data.atualizado is int;
     }
   }
 }
 ```
-
-Para acrescentar outro editor: coloque o e-mail dele nas regras do Firebase e o código SHA-256 do e-mail em `EDITORES_H` no `index.html`.
