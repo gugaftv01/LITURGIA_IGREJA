@@ -539,7 +539,7 @@ const R=[
  ['fim',1,'22h10','Apelo e Oração final','Pr. Clebson','🚨 Microfone'],
  ['fim',1,'22h20','Não tardará','Sonoplastia','🚨 Soltar logo após o amém.']
 ];
-const TIPOS=[['rec','Recepção'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Prova e vídeo'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
+const TIPOS=[['rec','Recepção'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
 const ORIG=R.map(r=>({c:r[0],s:!!r[1],h:r[2],a:r[3],w:r[4],so:r[5],ok:false}));
 const PKEY='liturgia-programas';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -768,7 +768,7 @@ mhIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();docum
 
 /* ---------- nova programação: montador ---------- */
 /* nova programação: escolher os momentos e abrir direto na tabela */
-const CATS=[['rec','Recepção'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['prv','Prova e vídeo'],['cri','Cantinho das crianças'],['ofe','Momento de ofertório'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['fim','Encerramento']];
+const CATS=[['rec','Recepção'],['louv','Louvor'],['ora','Oração'],['msg','Mensagem / pregador'],['mus','Música especial'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Momento de ofertório'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['anu','Anúncios'],['fim','Encerramento']];
 const SIMPLES=['rec','louv','ora','msg','mus'];
 /* o que cada momento cria na tabela: título (com horário) e linhas embaixo (com duração e dicas do que preencher) */
 const MODS={
@@ -777,13 +777,13 @@ const MODS={
  ora:{t:'Momento de oração',tw:'Quem vai fazer',tso:'🚨 Fundo oração',d:5,f:[]},
  msg:{t:'Mensagem',tw:'Pregador',tso:'🚨 Microfone / slide',d:40,f:[]},
  mus:{t:'Música especial',tw:'Quem vai cantar',tso:'🚨 Música especial',d:5,f:[]},
- prv:{t:'Prova e vídeo',tw:'Quem vai fazer',tso:'🚨 Vídeo: ',tpso:'Qual vídeo',d:5,f:[]},
+ prv:{t:'Provai e Vede',tw:'Quem vai fazer',tso:'🚨 Vídeo: ',tpso:'Qual vídeo',d:5,f:[]},
  cri:{t:'Cantinho das crianças',tw:'Quem vai fazer',tpso:'Música / fundo',d:10,f:[]},
  ofe:{t:'Momento de ofertório · Oferta e dízimo',tw:'Quem vai fazer',tso:'♪ Música: ',tpso:'Música do ofertório',d:5,f:[]},
  sor:{t:'Sorteio',f:[{h:'5 min',pa:'Nome do sorteio',pw:'Quem vai fazer',so:'🚨 Fundo sorteio · ♪ ',pso:'Música'}]},
  peca:{t:'Peça',f:[{h:'15 min',pa:'Nome da peça',pw:'Quem vai fazer',pso:'Vai ter fundo? Qual?'},{a:'Participantes',pw:'Quem está participando'},{pa:'Preparação: o que precisa preparar antes'}]},
  din:{t:'Dinâmica',f:[{h:'10 min',pa:'Nome da dinâmica',pw:'Quem vai fazer',so:'♪ ',pso:'Música'}]},
- anu:{t:'Anúncios',tw:'Quem vai dar os anúncios',tso:'🚨 Microfone',f:[{h:'5 min',a:'Ofertório',pw:'Quem vai fazer',so:'♪ Música: ',pso:'Música do ofertório'},{h:'5 min',a:'Momento da família',pw:'Quem vai fazer',so:'🚨 Fundo musical: ',pso:'Qual fundo musical'},{h:'5 min',a:'Prova e vídeo',pw:'Quem vai fazer',so:'🚨 Vídeo: ',pso:'Qual vídeo'}]},
+ anu:{t:'Anúncios',tw:'Quem vai dar os anúncios',tso:'🚨 Microfone',f:[{h:'5 min',a:'Ofertório',pw:'Quem vai fazer',so:'♪ Música: ',pso:'Música do ofertório'},{h:'5 min',a:'Momento da família',pw:'Quem vai fazer',so:'🚨 Fundo musical: ',pso:'Qual fundo musical'},{h:'5 min',a:'Provai e Vede',pw:'Quem vai fazer',so:'🚨 Vídeo: ',pso:'Qual vídeo'}]},
  tit:{t:'',tw:'Quem vai fazer',f:[{h:'5 min',pa:'O que vai acontecer',pw:'Quem vai fazer',pso:'Sonoplastia'}]},
  fim:{t:'Encerramento',f:[{h:'10 min',pa:'Apelo / oração final',pw:'Quem vai fazer',so:'♪ ',pso:'Nome da música'}]}};
 let qtd={};
