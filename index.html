@@ -128,7 +128,7 @@ body.arrastando .ac .puxa{cursor:grabbing}
 body.ed .addrow{display:flex;gap:8px;flex-wrap:wrap}
 /* cores por tipo, como na planilha (normal / suave / forte) */
 td{background:var(--bg,#fff)}
-.rec,.fim{--bg:#e3e8f2}.bco{--bg:#fff}
+.fim{--bg:#e3e8f2}.bco{--bg:#fff}
 .louv{--bg:#eef6fe}.louv.s{--bg:#b9e0fb}
 .mus{--bg:#f6f2fe}.mus.s{--bg:#dcd3fb}
 .ora{--bg:#fef9e9}.ora.s{--bg:#fce28a}
@@ -136,8 +136,13 @@ td{background:var(--bg,#fff)}
 .peca{--bg:#fff0f2}.peca.s{--bg:#fcccd4}
 .din{--bg:#effafb}.din.s{--bg:#c6eef0}
 .anu{--bg:#f5f9ea}.anu.s{--bg:#d9ebab}
-.tit{--bg:#f6f6f6}.tit.s{--bg:#dcdcdc}
 /* uma cor para cada momento */
+.rec{--bg:#faf7ea}.rec.s{--bg:#d8c36a}
+[data-int=suave] .rec{--bg:#fcfbf5}[data-int=suave] .rec.s{--bg:#ece1b4}
+[data-int=forte] .rec{--bg:#f3eccf}[data-int=forte] .rec.s{--bg:#b8a65a}
+.tit{--bg:#faf1eb}.tit.s{--bg:#dc9a6e}
+[data-int=suave] .tit{--bg:#fdf8f5}[data-int=suave] .tit.s{--bg:#eeccb6}
+[data-int=forte] .tit{--bg:#f4dfd1}[data-int=forte] .tit.s{--bg:#bb835e}
 .msg{--bg:#fbf7f2}.msg.s{--bg:#e2c9a0}
 [data-int=suave] .msg{--bg:#fdfbf8}[data-int=suave] .msg.s{--bg:#f0e4d0}
 [data-int=forte] .msg{--bg:#f6eee1}[data-int=forte] .msg.s{--bg:#c0ab88}
@@ -154,7 +159,7 @@ td{background:var(--bg,#fff)}
 [data-int=suave] .fam{--bg:#f6fbfa}[data-int=suave] .fam.s{--bg:#bfe5dd}
 [data-int=forte] .fam{--bg:#d6eee9}[data-int=forte] .fam.s{--bg:#6cad9f}
 .esab{--bg:#f1f3ff}.esab.s{--bg:#aab4f2}
-[data-int=suave] .rec,[data-int=suave] .fim{--bg:#eef1f7}
+[data-int=suave] .fim{--bg:#eef1f7}
 [data-int=suave] .louv{--bg:#f7fbff}[data-int=suave] .louv.s{--bg:#d8eefd}
 [data-int=suave] .mus{--bg:#fbf9ff}[data-int=suave] .mus.s{--bg:#ece7fd}
 [data-int=suave] .ora{--bg:#fffcf2}[data-int=suave] .ora.s{--bg:#fdf0bd}
@@ -162,9 +167,8 @@ td{background:var(--bg,#fff)}
 [data-int=suave] .peca{--bg:#fff8f9}[data-int=suave] .peca.s{--bg:#fde2e7}
 [data-int=suave] .din{--bg:#f8fdfd}[data-int=suave] .din.s{--bg:#e0f6f7}
 [data-int=suave] .anu{--bg:#fafcf3}[data-int=suave] .anu.s{--bg:#eaf4cf}
-[data-int=suave] .tit{--bg:#fafafa}[data-int=suave] .tit.s{--bg:#ececec}
 [data-int=suave] .esab{--bg:#f8f9ff}[data-int=suave] .esab.s{--bg:#d2d8fa}
-[data-int=forte] .rec,[data-int=forte] .fim{--bg:#c9d3e6}
+[data-int=forte] .fim{--bg:#c9d3e6}
 [data-int=forte] .louv{--bg:#d6ecfd}[data-int=forte] .louv.s{--bg:#7cc4f5}
 [data-int=forte] .mus{--bg:#ece6fd}[data-int=forte] .mus.s{--bg:#b9a8f5}
 [data-int=forte] .ora{--bg:#fdf0c4}[data-int=forte] .ora.s{--bg:#f8cf45}
@@ -172,7 +176,6 @@ td{background:var(--bg,#fff)}
 [data-int=forte] .peca{--bg:#fde0e5}[data-int=forte] .peca.s{--bg:#f7a0b0}
 [data-int=forte] .din{--bg:#d7f3f5}[data-int=forte] .din.s{--bg:#8fdde2}
 [data-int=forte] .anu{--bg:#e8f2c9}[data-int=forte] .anu.s{--bg:#bcd96f}
-[data-int=forte] .tit{--bg:#ececec}[data-int=forte] .tit.s{--bg:#bdbdbd}
 [data-int=forte] .esab{--bg:#dfe3fd}[data-int=forte] .esab.s{--bg:#7f8ce8}
 b{font-weight:700}
 .note{font-size:13px;color:#555;margin-top:12px;max-width:760px}
@@ -555,7 +558,7 @@ const R=[
  ['fim',1,'22h10','Apelo e Oração final','Pr. Clebson','🚨 Microfone'],
  ['fim',1,'22h20','Não tardará','Sonoplastia','🚨 Soltar logo após o amém.']
 ];
-const TIPOS=[['rec','Recepção'],['esab','Escola Sabatina'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['fam','Momento da família'],['anu','Anúncios'],['tit','Título novo (cinza)'],['fim','Final'],['bco','Sem cor']];
+const TIPOS=[['rec','Recepção'],['esab','Escola Sabatina'],['louv','Louvor'],['mus','Música especial'],['ora','Oração'],['msg','Mensagem / pregador'],['sor','Sorteio'],['peca','Peça'],['din','Dinâmica'],['prv','Provai e Vede'],['cri','Cantinho das crianças'],['ofe','Ofertório'],['fam','Momento da família'],['anu','Anúncios'],['tit','Título novo'],['fim','Final'],['bco','Sem cor']];
 const ORIG=R.map(r=>({c:r[0],s:!!r[1],h:r[2],a:r[3],w:r[4],so:r[5],ok:false}));
 const PKEY='liturgia-programas';
 const clone=x=>JSON.parse(JSON.stringify(x));
