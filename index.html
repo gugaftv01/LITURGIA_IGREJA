@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Vigília Jovem – Liturgia</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Inter:wght@400;500;700&family=Montserrat:wght@400;500;700&family=Poppins:wght@400;500;700&family=Nunito:wght@400;600;800&family=Lora:wght@400;500;700&display=swap">
 <style>
@@ -608,6 +610,25 @@ function limpa(html){const t=document.createElement('template');t.innerHTML=html
     if(tag==='DIV'||tag==='P')return ' '+inner;
     return inner}).join('');
   return walk(t.content).replace(/\s+/g,' ').trim()}
+/* segurança: tudo que vem do banco (aberto para gravação) ou do localStorage passa por aqui antes de virar HTML.
+   Classe só da lista TIPOS, números só números, texto das células só texto e negrito (limpa). */
+const TIPO_OK=new Set(['esc','rec','esab','louv','mus','ora','msg','sor','peca','din','prv','cri','ofe','fam','anu','tit','fim','bco']);
+const celOk=v=>{v=v==null?'':String(v).slice(0,20000);return /[<>]/.test(v)?limpa(v):v};
+const numOk=v=>typeof v==='number'&&isFinite(v)?v:null;
+const objOk=x=>x&&typeof x==='object'&&!Array.isArray(x);
+function linhaOk(r){const o=objOk(r)?{...r}:{};/* cópia que mantém a ordem dos campos (a sincronização compara o texto JSON) */
+  o.c=TIPO_OK.has(o.c)?o.c:'bco';o.s=!!o.s;o.ok=!!o.ok;['h','a','w','so'].forEach(k=>{o[k]=celOk(o[k])});
+  if(!('k' in o)||!(Number.isInteger(o.k)&&o.k>=0&&o.k<8))delete o.k;
+  ['t','nh'].forEach(k=>{if(k in o&&o[k]!==null&&numOk(o[k])==null)delete o[k]});
+  if('ph' in o){if(objOk(o.ph)){const ph={};for(const k in o.ph)if(['a','w','so'].includes(k)&&o.ph[k]!=null)ph[k]=String(o.ph[k]).slice(0,200);o.ph=ph}else delete o.ph}
+  return o}
+function progOk(p){const o=objOk(p)?{...p}:{};
+  o.id=String(o.id==null?'':o.id).slice(0,80)||'p'+Math.random().toString(36).slice(2);o.nome=String(o.nome==null?'':o.nome).slice(0,200);
+  o.rows=(Array.isArray(o.rows)?o.rows:[]).slice(0,2000).map(linhaOk);
+  if('data' in o&&!(typeof o.data==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.data)))delete o.data;
+  return o}
+const listaOk=l=>Array.isArray(l)?l.slice(0,500).map(progOk):null;
+{const l=listaOk(progs.list);if(l&&l.length){progs.list=l;prog=progs.list.find(p=>p.id===progs.cur)||progs.list[0];progs.cur=prog.id;rows=prog.rows}}
 let grava=function(){try{localStorage.setItem(PKEY,JSON.stringify(progs))}catch(e){}};
 function salva(){prog.rows=rows;grava();conta()}
 function snap(){hist.push(clone(rows));if(hist.length>50)hist.shift();bUndo.disabled=false}
@@ -1038,7 +1059,7 @@ function usa(lst){/* troca a lista local pela juntada, sem mexer no que está ab
   gravaLocal();listaProg();draw()}
 async function le(){const r=await fetch(FB_URL,{cache:'no-store'});if(r.status===404)return {lst:null,ts:0};if(!r.ok)throw 0;
   const f=(await r.json()).fields||{};let lst=null;try{lst=JSON.parse(f.dados&&f.dados.stringValue)}catch(e){}
-  return {lst:Array.isArray(lst)?lst:null,ts:+(f.atualizado&&f.atualizado.integerValue)||0}}
+  return {lst:listaOk(lst),ts:+(f.atualizado&&f.atualizado.integerValue)||0}}
 async function enviar(){if(enviando){deNovo=true;return}enviando=true;
   try{const {lst}=await le();const final=lst?junta(lst):progs.list;const ts=Date.now();
     const r=await fetch(FB_URL,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{dados:{stringValue:txt(final)},atualizado:{integerValue:String(ts)}}})});
@@ -1064,7 +1085,7 @@ async function escuta(){
     const {initializeFirestore,doc,onSnapshot}=await import(b+'firebase-firestore.js');
     const app=initializeApp({apiKey:FB_KEY,authDomain:'liturgia-igreja.firebaseapp.com',projectId:FB_PROJ,appId:'1:955193702966:web:633e599a828ea8dc03b697'},'liturgia');
     const db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
-    onSnapshot(doc(db,'liturgia','programas'),s=>{ouvindo=true;const d=s.data();if(!d||!base)return;let l=null;try{l=JSON.parse(d.dados)}catch(e){}if(Array.isArray(l))recebe(l,+d.atualizado||0)},()=>{ouvindo=false})
+    onSnapshot(doc(db,'liturgia','programas'),s=>{ouvindo=true;const d=s.data();if(!d||!base)return;let l=null;try{l=listaOk(JSON.parse(d.dados))}catch(e){}if(Array.isArray(l))recebe(l,+d.atualizado||0)},()=>{ouvindo=false})
   }catch(e){ouvindo=false}}
 puxa().then(escuta);
 setInterval(()=>{if(!ouvindo||Date.now()-(puxa.t||0)>20000){puxa.t=Date.now();puxa()}},3000);
