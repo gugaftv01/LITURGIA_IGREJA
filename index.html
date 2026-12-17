@@ -228,6 +228,13 @@ table.ex td,table.ex th{font-size:13px;padding:4px 6px}
 .sw button[aria-pressed=true]{border-color:var(--t2);box-shadow:0 0 0 2px var(--t2)}
 .sw button:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
 .prev{margin-top:14px;border:1px solid #d0d7e2;border-radius:8px;overflow:hidden}
+.login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;border-radius:10px;border:1px solid #f0c36d;background:#fff8e6;font-size:14px}
+.login.ok{border-color:#9bd3ae;background:#ecf8f0}
+.login span{flex:1 1 200px}
+body.so-ver #novaProg,body.so-ver #apagaProg,body.so-ver #addTit,body.so-ver #gerProg,body.so-ver #editar,body.so-ver #desfazer,body.so-ver #limpar,body.so-ver #restaurar,body.so-ver tr.addm,body.so-ver .maism,body.so-ver .addrow,body.so-ver #barMov{display:none!important}
+body.so-ver td.e:empty::before{content:none}
+body.so-ver td.th{cursor:default}
+@media print{.login{display:none!important}}
 .progbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px;border:1px solid #d0d7e2;border-radius:10px;background:#f7f8fb}
 .progbar label{font-weight:700;font-size:13px;color:#444}
 .progbar select{flex:1 1 200px;font:inherit;font-size:15px;min-height:40px;border:1px solid #c7c7c7;border-radius:8px;background:#fff;padding:0 8px}
@@ -333,8 +340,13 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
 }
 </style>
 </head>
-<body>
+<body class="so-ver">
 <div class="wrap">
+  <div class="login" id="loginBar" role="status">
+    <span id="loginTxt">🔒 Só visualização. Para mudar a programação, entre com o Google.</span>
+    <button class="btn pri" id="btnEntrar" type="button">Entrar com Google</button>
+    <button class="btn" id="btnSair" type="button" hidden>Sair</button>
+  </div>
   <div class="progbar">
     <label for="selProg">Programação</label>
     <select id="selProg"></select>
@@ -357,7 +369,7 @@ td.th:focus-visible{outline:3px solid var(--t2);outline-offset:-3px}
     <table id="main">
       <colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>
       <thead>
-        <tr class="tt"><th colspan="6"><span id="nomeEv" class="nomeEv" contenteditable="true" spellcheck="false" aria-label="Nome do evento (toque para editar)">VIGÍLIA JOVEM</span> | PROGRAMAÇÃO OFICIAL</th></tr>
+        <tr class="tt"><th colspan="6"><span id="nomeEv" class="nomeEv" contenteditable="false" spellcheck="false" aria-label="Nome do evento (toque para editar)">VIGÍLIA JOVEM</span> | PROGRAMAÇÃO OFICIAL</th></tr>
         <tr class="hd"><th aria-label="Feito"></th><th>Horário</th><th>Liturgia / Atividade</th><th>Integrantes / Responsáveis</th><th>Sonoplastia</th><th class="ac">Cor · linha</th></tr>
       </thead>
       <tbody id="tb"></tbody>
@@ -596,6 +608,7 @@ if(!progs||!Array.isArray(progs.list)||!progs.list.length){let r0=clone(ORIG);
   progs={cur:'vigilia',list:[{id:'vigilia',nome:'VIGÍLIA JOVEM',rows:r0}]}}
 let prog=progs.list.find(p=>p.id===progs.cur)||progs.list[0];
 let rows=prog.rows,edit=false,hist=[];
+let eu=null;/* quem entrou com o Google e está na lista de editores (editores/{e-mail} no Firestore); sem isso a página fica só para ver */
 const tb=document.getElementById('tb'),cont=document.getElementById('cont'),bEd=document.getElementById('editar'),
       bUndo=document.getElementById('desfazer'),bRest=document.getElementById('restaurar'),toast=document.getElementById('toast');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -659,7 +672,7 @@ function opts(c){return TIPOS.map(([v,t])=>'<option value="'+v+'"'+(v===c?' sele
 const ph=(r,k)=>r.ph&&r.ph[k]?esc(r.ph[k]):'';
 function cel(k,v,ph,cls,r){
   if(k==='h'&&!edit&&r&&(r.s||hora(r.h)!=null||r.nh!=null))return '<td class="e h th" data-k="h" tabindex="0" role="button" aria-label="Horário '+esc(sem(r.h)||'sem horário')+'. Toque para colocar um novo">'+v+'</td>';
-  return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="true" spellcheck="false" enterkeyhint="next">'+v+'</td>'}
+  return '<td class="e'+(cls?' '+cls:'')+'" data-k="'+k+'" data-ph="'+ph+'" contenteditable="'+(eu?'true':'false')+'" spellcheck="false" enterkeyhint="next">'+v+'</td>'}
 const linha=i=>tb.querySelector('tr[data-i="'+i+'"]');
 /* cada título novo ganha uma cor própria; todo título (menos a Recepção) tem a linha de baixo com ↑ */
 function corLivre(){const usa=new Set(rows.filter(r=>r.s&&r.c==='tit'&&r.k!=null).map(r=>r.k));for(let k=0;k<8;k++)if(!usa.has(k))return k;return rows.filter(r=>r.s&&r.c==='tit').length%8}
@@ -672,7 +685,7 @@ function arrumaTit(){let k=null;
     else delete r.k}}
 function draw(){rows.forEach(r=>{if(r.c==='esc')r.c='esab'});arrumaTit();/* nome antigo da Escola Sabatina */P=plano();
   tb.innerHTML=rows.map((r,i)=>'<tr class="'+r.c+(r.k!=null?' k'+r.k:'')+(r.s?' s':'')+(r.ok?' done':'')+'" data-i="'+i+'">'+
-    '<td class="ck"><input type="checkbox" aria-label="Feito, linha '+(i+1)+'"'+(r.ok?' checked':'')+'></td>'+
+    '<td class="ck"><input type="checkbox" aria-label="Feito, linha '+(i+1)+'"'+(r.ok?' checked':'')+(eu?'':' disabled')+'></td>'+
     cel('h',celH(r,i),edit?'hora':'','h',r)+cel('a',r.a,edit?'atividade':ph(r,'a'))+cel('w',r.w,edit?'responsáveis':ph(r,'w'))+cel('so',r.so,edit?'sonoplastia':ph(r,'so'))+
     '<td class="ac"><div class="grp">'+
       '<select aria-label="Cor da linha '+(i+1)+'">'+opts(r.c)+'</select>'+
@@ -722,7 +735,7 @@ function nova(pos,titulo){const ref=rows[Math.min(pos,rows.length)-1]||rows[0]||
   snap();rows.splice(pos,0,{c:ref.c,s:!!titulo,h:titulo?'':'5 min',a:'',w:'',so:'',ok:false});salva();draw();
   const td=linha(pos)&&linha(pos).querySelector('td[data-k=a]');if(td){td.focus();td.scrollIntoView({block:'center',behavior:'smooth'})}}
 
-tb.addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr)return;const r=rows[tr.dataset.i];
+tb.addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr)return;if(!eu){pedeLogin();draw();return}const r=rows[tr.dataset.i];
   if(e.target.matches('.ck input')){r.ok=e.target.checked;if(r.ok){const d=new Date();r.t=d.getHours()*60+d.getMinutes()}else delete r.t;salva();draw();
     const ck=linha(tr.dataset.i)&&linha(tr.dataset.i).querySelector('.ck input');if(ck)ck.focus();
     if(r.ok&&P.k==+tr.dataset.i&&P.atraso)aviso(P.atraso>0?'Atrasado '+P.atraso+' min: os próximos horários foram ajustados':'Adiantado '+(-P.atraso)+' min: os próximos horários foram ajustados',false)}
@@ -767,7 +780,7 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
    const ts=[...tb.querySelectorAll('tr.s')];for(const tr of ts){const b=tr.getBoundingClientRect();if(y<b.top+b.height/2)return +tr.dataset.i}return -1}
  function marca(y){tb.querySelectorAll('.alvo,.alvo-fim').forEach(x=>x.classList.remove('alvo','alvo-fim'));const a=alvo(y);dg.a=a;
    if(a===-1){const l=linha(rows.length-1);if(l)l.classList.add('alvo-fim')}else linha(a).classList.add('alvo')}
- tb.addEventListener('pointerdown',e=>{if(e.button)return;const tr=e.target.closest('tr.s');if(!tr||e.target.closest('.ck,.ac'))return;
+ tb.addEventListener('pointerdown',e=>{if(e.button||!eu)return;const tr=e.target.closest('tr.s');if(!tr||e.target.closest('.ck,.ac'))return;
    const i=+tr.dataset.i;pr={i,x:e.clientX,y:e.clientY,id:e.pointerId,t:setTimeout(()=>{
      if(!pr)return;pr=null;semClique=true;lp=true;
      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const s=window.getSelection&&window.getSelection();if(s)s.removeAllRanges();
@@ -795,7 +808,7 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
  /* segurar o título: pergunta se quer selecionar e mostra as setas para levar o momento */
  const mdSel=document.getElementById('mdSel'),bar=document.getElementById('barMov');let selR=null,abriuEm=0;
  window.addEventListener('click',e=>{if(e.target===mdSel&&Date.now()-abriuEm<800)e.stopPropagation()},true);
- function perguntaSel(i){document.getElementById('slTxt').textContent='“'+(sem(rows[i].a)||'Momento')+'”'+(sem(rows[i].h)?' às '+sem(rows[i].h):'');
+ function perguntaSel(i){if(!eu){pedeLogin();return}document.getElementById('slTxt').textContent='“'+(sem(rows[i].a)||'Momento')+'”'+(sem(rows[i].h)?' às '+sem(rows[i].h):'');
    selR=rows[i];abriuEm=Date.now();abre('mdSel')}
  const idxSel=()=>rows.indexOf(selR);
  function pinta(){tb.querySelectorAll('.selm').forEach(x=>x.classList.remove('selm'));const i=idxSel();if(i<0){paraSel();return}
@@ -821,8 +834,9 @@ tb.addEventListener('paste',e=>{if(!e.target.closest('td.e'))return;e.preventDef
  document.getElementById('bmFim').addEventListener('click',()=>leva('fim'));
  document.getElementById('bmOk').addEventListener('click',()=>{const n=selR?sem(selR.a):'';paraSel();if(n!=null)aviso('Pronto! O momento ficou no lugar escolhido',true)});
  window.redesenhaSel=()=>{if(selR)pinta()};
+ window.paraSelGlobal=()=>{if(selR)paraSel()};
 }
-tb.addEventListener('click',e=>{const mm=e.target.closest('[data-musica]');if(mm){maisMusica(+mm.dataset.musica);return}
+tb.addEventListener('click',e=>{if(!eu&&e.target.closest('[data-musica],button')){pedeLogin();return}const mm=e.target.closest('[data-musica]');if(mm){maisMusica(+mm.dataset.musica);return}
   const th=e.target.closest('td.th');if(th){abreHora(+th.closest('tr').dataset.i);return}
   const b=e.target.closest('button');if(!b)return;const i=+b.closest('tr').dataset.i;
   if(b.dataset.m){const j=i+(+b.dataset.m);if(j<0||j>=rows.length)return;snap();[rows[i],rows[j]]=[rows[j],rows[i]];salva();draw();
@@ -836,7 +850,7 @@ tb.addEventListener('click',e=>{const mm=e.target.closest('[data-musica]');if(mm
     aviso('Linha apagada'+(r.a?': '+limpa(r.a).replace(/<[^>]+>/g,'').slice(0,40):''),true)}
   else if(b.hasAttribute('data-nao'))draw()});
 document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>nova(rows.length,b.dataset.add==='1')));
-bEd.addEventListener('click',()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+bEd.addEventListener('click',()=>{if(!eu&&!edit){pedeLogin();return}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   edit=!edit;document.body.classList.toggle('ed',edit);bEd.setAttribute('aria-pressed',edit);bEd.textContent=edit?'✓ Concluir edição':'✎ Editar';draw()});
 bUndo.addEventListener('click',desfaz);
 document.getElementById('tund').addEventListener('click',desfaz);
@@ -850,12 +864,12 @@ function listaProg(){selProg.innerHTML=progs.list.map(p=>'<option value="'+esc(p
 function trocaProg(id){prog=progs.list.find(p=>p.id===id)||progs.list[0];progs.cur=prog.id;rows=prog.rows;hist=[];bUndo.disabled=true;grava();listaProg();draw()}
 selProg.addEventListener('change',()=>trocaProg(selProg.value));
 nomeEv.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nomeEv.blur()}});
-nomeEv.addEventListener('blur',()=>{const v=nomeEv.textContent.replace(/\s+/g,' ').trim();if(v&&v!==prog.nome){prog.nome=v;grava();listaProg()}else nomeEv.textContent=prog.nome});
+nomeEv.addEventListener('blur',()=>{if(!eu){nomeEv.textContent=prog.nome;return}const v=nomeEv.textContent.replace(/\s+/g,' ').trim();if(v&&v!==prog.nome){prog.nome=v;grava();listaProg()}else nomeEv.textContent=prog.nome});
 /* 🗑 lista todas as programações com uma lixeira em cada; confirma antes de apagar */
 {const md=document.getElementById('mdDelP'),lista=document.getElementById('dpLista'),conf=document.getElementById('dpConf'),cTxt=document.getElementById('dpTxt'),err=document.getElementById('dpErr');let alvo=null;
  function pinta(){err.textContent='';lista.innerHTML=progs.list.map(p=>'<div class="dpi"><span class="dpn"><b>'+esc(p.nome)+'</b>'+(p.data?'<small>'+dataBR(p.data)+(passou(p)?' · já passou':'')+'</small>':'')+(p.id===prog.id?'<small>aberta agora</small>':'')+'</span>'+
    '<button type="button" class="btn lix" data-dp="'+esc(p.id)+'" aria-label="Apagar '+esc(p.nome)+'">🗑</button></div>').join('');lista.hidden=false;conf.hidden=true}
- bApaga.addEventListener('click',()=>{pinta();abre('mdDelP')});
+ bApaga.addEventListener('click',()=>{if(!eu){pedeLogin();return}pinta();abre('mdDelP')});
  lista.addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b)return;const p=progs.list.find(x=>x.id===b.dataset.dp);if(!p)return;
    if(progs.list.length<2){err.textContent='Precisa ficar pelo menos uma programação. Crie outra antes de apagar esta.';return}
    alvo=p.id;cTxt.textContent='“'+p.nome+'”';lista.hidden=true;conf.hidden=false;document.getElementById('dpSim').focus()});
@@ -868,7 +882,7 @@ nomeEv.addEventListener('blur',()=>{const v=nomeEv.textContent.replace(/\s+/g,' 
 let hIdx=-1;const mhIn=document.getElementById('mhIn');
 const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const agora=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-function abreHora(i){hIdx=i;const r=rows[i],h=hora(r.h);
+function abreHora(i){if(!eu){pedeLogin();return}hIdx=i;const r=rows[i],h=hora(r.h);
   document.getElementById('mhInfo').innerHTML='<b>'+(sem(r.a)?esc(sem(r.a)):'Momento')+'</b> · previsto para <b>'+(h!=null?fmt(h):'—')+'</b>'+(r.nh!=null?' · novo: <b>'+fmt(r.nh)+'</b>':'');
   mhIn.value=hhmm(r.nh!=null?r.nh:(h!=null?(P.atraso&&i>P.k?h+P.atraso:h):agora()));
   document.getElementById('mhTirar').hidden=r.nh==null;abre('mdHora');setTimeout(()=>mhIn.focus(),30)}
@@ -936,7 +950,7 @@ document.getElementById('nvCont').addEventListener('click',()=>{
   });
   const dt=document.getElementById('nvData').value;const p={id:'p'+Date.now().toString(36),nome,rows:rs};if(/^\d{4}-\d{2}-\d{2}$/.test(dt))p.data=dt;
   progs.list.push(p);trocaProg(p.id);fecha();aviso('Programação "'+nome+'" criada: toque nos quadrados para preencher',false)});
-document.getElementById('novaProg').addEventListener('click',abreNovo);
+document.getElementById('novaProg').addEventListener('click',()=>{if(!eu){pedeLogin();return}abreNovo()});
 /* ---------- apagar programações que já passaram ---------- */
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dataBR=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
@@ -948,7 +962,7 @@ function pintaGer(){gerLista.innerHTML=progs.list.map(p=>{const ps=passou(p),id=
     '<input type="date" data-gd="'+id+'" value="'+esc(p.data||'')+'" aria-label="Data de '+esc(p.nome)+'">'+
     '<span class="tag'+(ps?'':p.data?' at':' sd')+'">'+(ps?'já passou':p.data?(p.data===hoje()?'é hoje':'ainda vai acontecer'):'sem data')+'</span></div>'}).join('');
   gerConf=0;gerApaga.className='btn';gerApaga.textContent=gerSel.size?'Apagar marcadas ('+gerSel.size+')':'Apagar marcadas';gerApaga.disabled=!gerSel.size;gerErr.textContent=''}
-document.getElementById('gerProg').addEventListener('click',()=>{gerSel=new Set(progs.list.filter(passou).map(p=>p.id));pintaGer();abre('mdGer')});
+document.getElementById('gerProg').addEventListener('click',()=>{if(!eu){pedeLogin();return}gerSel=new Set(progs.list.filter(passou).map(p=>p.id));pintaGer();abre('mdGer')});
 gerLista.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.g!=null){t.checked?gerSel.add(t.dataset.g):gerSel.delete(t.dataset.g);pintaGer();const n=gerLista.querySelector('[data-g="'+t.dataset.g+'"]');if(n)n.focus()}
   else if(t.dataset.gd!=null){const p=progs.list.find(x=>x.id===t.dataset.gd);if(!p)return;if(t.value)p.data=t.value;else delete p.data;
@@ -963,7 +977,7 @@ gerApaga.addEventListener('click',()=>{if(!gerSel.size)return;
 {const LIM=90;let sw=null,engole=false;
  const fundo=document.createElement('div');fundo.id='swFundo';fundo.hidden=true;fundo.innerHTML='<span>🗑 Excluir</span><span>Excluir 🗑</span>';document.body.appendChild(fundo);
  const volta=tr=>{tr.style.transition='transform .18s';tr.style.transform='';setTimeout(()=>{tr.classList.remove('swp');tr.style.transition=''},200);fundo.hidden=true};
- tb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||edit)return;const tr=e.target.closest('tr[data-i]');if(!tr||e.target.closest('.ck,.ac,button'))return;
+ tb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||edit||!eu)return;const tr=e.target.closest('tr[data-i]');if(!tr||e.target.closest('.ck,.ac,button'))return;
    sw={tr,i:+tr.dataset.i,x:e.clientX,y:e.clientY,dx:0,on:false}});
  document.addEventListener('pointermove',e=>{if(!sw)return;if(document.body.classList.contains('arrastando')){sw=null;return}
    const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
@@ -1028,13 +1042,14 @@ gerApaga.addEventListener('click',()=>{if(!gerSel.size)return;
  document.getElementById('adCriar').addEventListener('click',criaTit);
  nomeIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();criaTit()}});
  nomeIn.addEventListener('input',()=>{adErr.textContent=''});
- document.getElementById('addTit').addEventListener('click',()=>{abreAdd();setTimeout(()=>nomeIn.focus(),50)});
+ document.getElementById('addTit').addEventListener('click',()=>{if(!eu){pedeLogin();return}abreAdd();setTimeout(()=>nomeIn.focus(),50)});
 }
 
 listaProg();draw();
 
 /* ---------- banco de dados (Firebase Firestore, projeto liturgia-igreja, documento liturgia/programas) ----------
-   Todos que abrem o link veem e editam as mesmas programações. Sem conexão, tudo continua salvo no aparelho.
+   Todos que abrem o link veem as mesmas programações. Só quem entra com o Google e está em editores/{e-mail} muda
+   (quem garante isso são as regras do Firestore, em firestore.rules). Sem conexão, a mudança do editor fica no aparelho.
    Antes de enviar, junta com o que está no banco: cada programação fica com a versão de quem mexeu nela. */
 const FB_KEY='AIzaSyABcUdoKQhL3qRP8Tohu3_RPQi9k0xG5r4',FB_PROJ='liturgia-igreja';
 const FB_URL='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/liturgia/programas?key='+FB_KEY;
@@ -1060,9 +1075,9 @@ function usa(lst){/* troca a lista local pela juntada, sem mexer no que está ab
 async function le(){const r=await fetch(FB_URL,{cache:'no-store'});if(r.status===404)return {lst:null,ts:0};if(!r.ok)throw 0;
   const f=(await r.json()).fields||{};let lst=null;try{lst=JSON.parse(f.dados&&f.dados.stringValue)}catch(e){}
   return {lst:listaOk(lst),ts:+(f.atualizado&&f.atualizado.integerValue)||0}}
-async function enviar(){if(enviando){deNovo=true;return}enviando=true;
+async function enviar(){if(!eu)return;if(enviando){deNovo=true;return}enviando=true;
   try{const {lst}=await le();const final=lst?junta(lst):progs.list;const ts=Date.now();
-    const r=await fetch(FB_URL,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{dados:{stringValue:txt(final)},atualizado:{integerValue:String(ts)}}})});
+    const tk=await eu.getIdToken();const r=await fetch(FB_URL,{method:'PATCH',headers:{'content-type':'application/json','authorization':'Bearer '+tk},body:JSON.stringify({fields:{dados:{stringValue:txt(final)},atualizado:{integerValue:String(ts)}}})});
     if(!r.ok)throw 0;setCloud(true);versao=ts;base=mapa(final);if(!ocupado())usa(final)}
   catch(e){setCloud(false)}
   finally{enviando=false;if(deNovo){deNovo=false;enviar()}}}
@@ -1070,24 +1085,65 @@ const gravaLocal=grava;
 grava=function(){gravaLocal();clearTimeout(esperaT);esperaT=setTimeout(()=>{esperaT=0;enviar()},400)};
 function ocupado(){const a=document.activeElement;return (a&&a.isContentEditable)||document.body.classList.contains('arrastando')||[...document.querySelectorAll('.md')].some(m=>!m.hidden)}
 function recebe(lst,ts){if(!lst||ts<=versao||enviando||esperaT||ocupado())return;
-  if(mudouAqui()){enviar();return}/* tem mudança daqui ainda não enviada: junta e envia */
+  if(eu&&mudouAqui()){enviar();return}/* tem mudança daqui ainda não enviada: junta e envia */
   versao=ts;base=mapa(lst);usa(lst)}
 async function puxa(){if(enviando||document.hidden)return;
   try{const {lst,ts}=await le();setCloud(true);
-    if(!lst){if(!base)enviar();return}
+    if(!lst){if(!base&&eu)enviar();return}
     if(!base){/* primeira vez: junta as programações que só existem neste aparelho */
-      const j=junta(lst);versao=ts;base=mapa(lst);if(txt(j)!==txt(lst)){usa(j);enviar()}else usa(lst);return}
+      const j=eu?junta(lst):lst;versao=ts;base=mapa(lst);if(txt(j)!==txt(lst)){usa(j);enviar()}else usa(lst);return}
     recebe(lst,ts)}catch(e){setCloud(false)}}
 /* escuta ao vivo pelo SDK do Firebase; se não carregar, fica só a consulta a cada 3 s */
+const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+let fbAppP=null;const fbApp=()=>fbAppP||(fbAppP=import(FB_SDK+'firebase-app.js').then(({initializeApp})=>initializeApp({apiKey:FB_KEY,authDomain:'liturgia-igreja.firebaseapp.com',projectId:FB_PROJ,appId:'1:955193702966:web:633e599a828ea8dc03b697'},'liturgia')));
 async function escuta(){
-  try{const V='10.12.2',b='https://www.gstatic.com/firebasejs/'+V+'/';
-    const {initializeApp}=await import(b+'firebase-app.js');
+  try{const b=FB_SDK;
     const {initializeFirestore,doc,onSnapshot}=await import(b+'firebase-firestore.js');
-    const app=initializeApp({apiKey:FB_KEY,authDomain:'liturgia-igreja.firebaseapp.com',projectId:FB_PROJ,appId:'1:955193702966:web:633e599a828ea8dc03b697'},'liturgia');
+    const app=await fbApp();
     const db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
     onSnapshot(doc(db,'liturgia','programas'),s=>{ouvindo=true;const d=s.data();if(!d||!base)return;let l=null;try{l=listaOk(JSON.parse(d.dados))}catch(e){}if(Array.isArray(l))recebe(l,+d.atualizado||0)},()=>{ouvindo=false})
   }catch(e){ouvindo=false}}
 puxa().then(escuta);
+
+/* ---------- entrar com o Google: todos veem, só editor muda ----------
+   O módulo de login só é baixado quando alguém toca em "Entrar com Google" (ou se já entrou neste aparelho),
+   para a página continuar leve para quem só vê. A lista de editores fica no Firestore (editores/{e-mail}),
+   e cada um só consegue ler o próprio documento: se a leitura dá certo, é editor. */
+const loginBar=document.getElementById('loginBar'),loginTxt=document.getElementById('loginTxt'),btnEntrar=document.getElementById('btnEntrar'),btnSair=document.getElementById('btnSair');
+const LKEY='liturgia-login';
+let fbA=null,fbAuth=null,fbAuthP=null;
+const carregaAuth=()=>fbAuthP||(fbAuthP=(async()=>{fbA=await import(FB_SDK+'firebase-auth.js');fbAuth=fbA.getAuth(await fbApp());
+  fbA.onAuthStateChanged(fbAuth,aplicaLogin);fbA.getRedirectResult(fbAuth).catch(()=>{});return fbAuth})().catch(e=>{fbAuthP=null;throw e}));
+const ehGoogle=u=>!!(u&&u.email&&u.emailVerified&&(u.providerData||[]).some(p=>p.providerId==='google.com'));
+async function ehEditor(u){try{const tk=await u.getIdToken();
+  const r=await fetch('https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/editores/'+encodeURIComponent(u.email)+'?key='+FB_KEY,{cache:'no-store',headers:{authorization:'Bearer '+tk}});
+  return r.ok}catch(e){return false}}
+function modoVer(ok,antes){document.body.classList.toggle('so-ver',!ok);nomeEv.setAttribute('contenteditable',ok?'true':'false');
+  if(!ok&&edit){edit=false;document.body.classList.remove('ed');bEd.setAttribute('aria-pressed',false);bEd.textContent='✎ Editar'}
+  if(!ok&&antes){const a=document.activeElement;if(a&&a.isContentEditable)a.blur();fecha();if(window.paraSelGlobal)paraSelGlobal()}}
+let loginSeq=0;
+async function aplicaLogin(u){const seq=++loginSeq;
+  try{if(u)localStorage.setItem(LKEY,'1');else localStorage.removeItem(LKEY)}catch(e){}
+  btnEntrar.hidden=!!u;btnSair.hidden=!u;
+  if(u)loginTxt.textContent='Conferindo permissão de '+u.email+'…';
+  const ok=!!u&&ehGoogle(u)&&await ehEditor(u);if(seq!==loginSeq)return;
+  const antes=!!eu;eu=ok?u:null;modoVer(ok,antes);loginBar.classList.toggle('ok',ok);
+  loginTxt.textContent=ok?'✓ Editando como '+u.email:u?'⚠ '+u.email+' não está na lista de editores. Só visualização.':'🔒 Só visualização. Para mudar a programação, entre com o Google.';
+  if(antes!==ok){draw();if(ok&&base&&mudouAqui())enviar()}}
+function pedeLogin(){aviso('Só editores mudam a programação. Entre com o Google.',false);loginBar.scrollIntoView({block:'nearest',behavior:'smooth'})}
+/* começa a baixar o login assim que o dedo encosta no botão, para o popup abrir mais rápido */
+['pointerdown','focus'].forEach(t=>btnEntrar.addEventListener(t,()=>{carregaAuth().catch(()=>{})},{once:true}));
+btnEntrar.addEventListener('click',async()=>{btnEntrar.disabled=true;
+  try{await carregaAuth()}catch(e){btnEntrar.disabled=false;aviso('Não foi possível carregar o login agora. Tente de novo.',false);return}
+  const pr=new fbA.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{await fbA.signInWithPopup(fbAuth,pr)}
+  catch(e){const c=e&&e.code||'';
+    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{localStorage.setItem(LKEY,'1')}catch(_){}try{await fbA.signInWithRedirect(fbAuth,pr)}catch(_){aviso('Não deu para entrar agora.',false)}}
+    else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')aviso('Não deu para entrar: '+(c||'erro'),false)}
+  finally{btnEntrar.disabled=false}});
+btnSair.addEventListener('click',()=>{if(fbAuth&&fbA)fbA.signOut(fbAuth)});
+/* já entrou neste aparelho (ou voltou do login por redirecionamento): carrega o login sozinho */
+try{if(localStorage.getItem(LKEY))carregaAuth().catch(()=>{loginTxt.textContent='🔒 Só visualização (não foi possível carregar o login agora).'})}catch(e){}
 setInterval(()=>{if(!ouvindo||Date.now()-(puxa.t||0)>20000){puxa.t=Date.now();puxa()}},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxa()});
 /* se alguém mexeu enquanto você digitava, aplica ao terminar */
@@ -1116,7 +1172,7 @@ document.querySelectorAll('.md').forEach(m=>{
   m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))fecha()})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.md:not([hidden])'))fecha()});
 document.getElementById('ajuda').addEventListener('click',()=>abre('mdAjuda'));
-document.getElementById('usarModelo').addEventListener('click',()=>{fecha();abreNovo()});
+document.getElementById('usarModelo').addEventListener('click',()=>{fecha();if(!eu){pedeLogin();return}abreNovo()});
 
 /* ---------- imprimir ---------- */
 const pErr=document.getElementById('pErr');
