@@ -24,24 +24,23 @@ Site: https://gugaftv01.github.io/LITURGIA_IGREJA/
 
 ## Banco de dados
 
-As programações ficam no Firebase Firestore, no projeto próprio `liturgia-igreja` (separado do DINAMICA_IGREJA), no documento `liturgia/programas`, com os campos `dados` (texto JSON com a lista de programações) e `atualizado` (número). Todos que abrem o link veem e editam as mesmas programações, ao vivo.
+As programações ficam no Firebase Firestore, no projeto próprio `liturgia-igreja` (separado do DINAMICA_IGREJA), no documento `liturgia/programas`, com os campos `dados` (texto JSON com a lista de programações) e `atualizado` (número). Todos que abrem o link **veem** as mesmas programações, ao vivo. Só quem toca em **Entrar com Google** e está na lista de editores pode **mudar**; sem isso a página fica só para visualização. O login só é baixado quando alguém toca no botão (ou já entrou naquele aparelho), então a página continua leve para quem só vê.
 
-Sem conexão, tudo continua salvo no aparelho e é enviado quando a conexão volta. Antes de enviar, a página junta com o que está no banco: cada programação fica com a versão de quem mexeu nela.
+Sem conexão, as mudanças do editor ficam salvas no aparelho e são enviadas quando a conexão volta. Antes de enviar, a página junta com o que está no banco: cada programação fica com a versão de quem mexeu nela.
 
-Regras do Firestore do projeto:
+### Regras do Firestore
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /liturgia/{doc} {
-      allow read: if true;
-      allow write: if doc == 'programas'
-        && request.resource.data.keys().hasOnly(['dados', 'atualizado'])
-        && request.resource.data.dados is string
-        && request.resource.data.dados.size() < 900000
-        && request.resource.data.atualizado is int;
-    }
-  }
-}
-```
+As regras estão no arquivo [`firestore.rules`](firestore.rules). Quem garante que só editor grava são essas regras, não a página. Resumo:
+
+- `liturgia/programas`: leitura para todos; criar/alterar só com conta Google (e-mail verificado) que tenha um documento em `editores/{e-mail}`; só os campos `dados` (texto, menos de 900 000 caracteres) e `atualizado` (número inteiro); apagar, nunca.
+- `editores/{e-mail}`: cada pessoa só lê o próprio documento; ninguém grava pela página.
+- Todo o resto: fechado.
+
+### Como ligar (uma vez, no Firebase Console do projeto `liturgia-igreja`)
+
+1. Authentication > Sign-in method: ative o provedor **Google**.
+2. Authentication > Settings > Authorized domains: confirme que `gugaftv01.github.io` está na lista.
+3. Firestore Database > Dados: crie a coleção `editores` e, dentro dela, um documento para cada editor com o **ID igual ao e-mail Gmail dele, em minúsculas** (pode ter um campo qualquer, por exemplo `nome`).
+4. Firestore Database > Regras: cole o conteúdo de `firestore.rules` e publique.
+
+Para acrescentar ou tirar um editor, crie ou apague o documento dele em `editores` no console. Nenhum e-mail fica no código do site.

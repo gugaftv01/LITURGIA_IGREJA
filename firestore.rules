@@ -1,0 +1,44 @@
+rules_version = '2';
+// Regras do Firestore do projeto liturgia-igreja.
+// Cole este arquivo inteiro em Firebase Console > Firestore Database > Regras e publique.
+// Todos leem a programação; só quem entrou com uma conta Google verificada
+// e tem um documento em editores/{e-mail} (criado à mão no console) pode gravar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ehEditor() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/editores/$(request.auth.token.email));
+    }
+
+    // programação do culto: um documento só, liturgia/programas
+    match /liturgia/{doc} {
+      allow read: if true;
+      allow create, update: if doc == 'programas'
+        && ehEditor()
+        && request.resource.data.keys().hasOnly(['dados', 'atualizado'])
+        && request.resource.data.keys().hasAll(['dados', 'atualizado'])
+        && request.resource.data.dados is string
+        && request.resource.data.dados.size() < 900000
+        && request.resource.data.atualizado is int;
+      allow delete: if false;
+    }
+
+    // lista de editores: o documento editores/{e-mail} é criado no console.
+    // Cada pessoa só consegue ler o próprio (a página usa isso para mostrar os botões de editar).
+    match /editores/{email} {
+      allow read: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == email;
+      allow write: if false;
+    }
+
+    // todo o resto fica fechado
+    match /{caminho=**} {
+      allow read, write: if false;
+    }
+  }
+}
